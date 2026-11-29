@@ -106,7 +106,7 @@ Run the following commands from the `tilataulu` directory.
 The `tila.sh` script is used to manually change the status of a printer.
 
 ```bash
-MQTT_PORT=1886 ./tila.sh 1 vapaa
+./tila.sh 1 vapaa
 ```
 
 Available status values:
@@ -121,13 +121,13 @@ Available status values:
 For example, to report an error on printer 2:
 
 ```bash
-MQTT_PORT=1886 ./tila.sh 2 hairio
+./tila.sh 2 hairio
 ```
 
 To mark printer 2 as available again:
 
 ```bash
-MQTT_PORT=1886 ./tila.sh 2 vapaa
+./tila.sh 2 vapaa
 ```
 
 ### Simulating a print job
@@ -135,7 +135,7 @@ MQTT_PORT=1886 ./tila.sh 2 vapaa
 The `simuloi.sh` script simulates a complete printing process.
 
 ```bash
-MQTT_PORT=1886 ./simuloi.sh 1 20 Anturikotelo.stl
+./simuloi.sh 1 20 Anturikotelo.stl
 ```
 
 The arguments are:
@@ -149,10 +149,10 @@ During the simulation, the dashboard displays the printing progress and remainin
 ### Testing multiple printers
 
 ```bash
-MQTT_PORT=1886 ./tila.sh 1 vapaa
-MQTT_PORT=1886 ./tila.sh 2 hairio
-MQTT_PORT=1886 ./tila.sh 3 valmis
-MQTT_PORT=1886 ./simuloi.sh 4 30 TestModel.stl
+./tila.sh 1 vapaa
+./tila.sh 2 hairio
+./tila.sh 3 valmis
+./simuloi.sh 4 30 TestModel.stl
 ```
 
 The dashboard should now display four printers with different statuses.
