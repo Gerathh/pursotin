@@ -15,7 +15,7 @@ esac
 MQTT_HOST="${MQTT_HOST:-localhost}"
 # -r = retain: taulu saa viimeisimmän tilan heti kun se käynnistyy
 if [ $# -eq 3 ]; then
-  mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1883}" -t "tulostin/$1/tiedosto" -m "$3" -r
+  mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1886}" -t "tulostin/$1/tiedosto" -m "$3" -r
 fi
-mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1883}" -t "tulostin/$1/tila" -m "$2" -r
+mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1886}" -t "tulostin/$1/tila" -m "$2" -r
 echo "Tulostin $1 -> $2"
