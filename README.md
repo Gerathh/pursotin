@@ -88,7 +88,7 @@ The MQTT broker uses TCP port `1886` and listens on localhost.
 
 ```bash
 cd tilataulu
-MQTT_HOST=127.0.0.1 MQTT_PORT=1886 python3 tilataulu.py
+python3 tilataulu.py
 ```
 
 Open the dashboard in your browser:
