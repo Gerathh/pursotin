@@ -31,8 +31,7 @@ Mosquitto välittää viestin Python-sovellukselle, joka vastaanottaa sen Paholl
 
 ## Tekijät ja työnjako
 
-- **Jere** tekee Ansible-playbookin, joka asentaa Mosquiton ja tilataulun Debianille, määrittää asetukset ja käynnistää palvelut, sekä luo html scriptin HTML sivuun joka kuiuntelee pythonin flaskia.
-- **Tommi** tekee Python-sovelluksen ja yhdistää MQTT-viestit tilataulun selain­näkymään.
+- **Jere Pellinen ja Tommi Karell** Tommi teki python-koodit sekä 3d-tulostin simuloinnit sekä muokkasi javascriptiä tilataulusivulla. Jere teki ansiblen roolit sekä asetustedostot, ja loi alkuperäisen javascript ja hjtml sivun. Debuggaus Tailscalessa tehtiin yhdessä, ja debuggaus yleensäkin.
 
 ## Vaatimukset
 
@@ -42,10 +41,11 @@ Mosquitto välittää viestin Python-sovellukselle, joka vastaanottaa sen Paholl
 
 ## Käyttöönotto
 
-
-# Pursotin
-
-## Käyttö
+## Lähteet 
+Tailscale.com
+Mosquitto.com
+Python ja javascript-koodin perusrakenteen luomisessa käytetty apuna CLoude -tekoälyä.
+Html sivun ulkoasu ChatGPT -tekoälyllä
 
 ## Lisenssi
 
