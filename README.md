@@ -37,6 +37,28 @@ Open **http://localhost:5000** on the Debian host. For an instant demo, choose *
 
 **Upgrade from 0.6:** stop the manually launched Python process with Ctrl+C so port 5000 is available. In the repository run `git pull --ff-only` and rerun the playbook. Existing retained fields are loaded as unconfirmed until a fresh message arrives. Old anonymous MQTT publishers need the new authenticated TLS settings. Existing database contents and generated passwords survive reruns.
 
+<details>
+<summary>See the installation and the second playbook run on Debian</summary>
+
+The first run installs the services and verifies the dashboard's broker connection.
+
+![First Ansible run with the service units installed, broker connection verified and zero failures](images/ansiblesql.png)
+
+The second run checks the SQLite example dataset and the services again. Its recap shows `changed=0` and `failed=0`.
+
+![Second playbook run showing SQLite initialization, service checks and zero changes](images/idempotenttihanon.png)
+
+</details>
+
+<details>
+<summary>Starting Python manually gives “Address already in use”</summary>
+
+Ansible starts Pursotin as a systemd service. Run `systemctl is-active pursotin`. If it prints `active`, open http://localhost:5000 on the Debian host. If the service is inactive, use `sudo ss -ltnp 'sport = :5000'` to identify the process listening on the port.
+
+![Manual startup reports a busy port, followed by systemctl confirming that Pursotin is active](images/palveluna.png)
+
+</details>
+
 ### Access and accounts
 
 | Use | Access |

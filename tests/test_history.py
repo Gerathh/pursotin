@@ -25,6 +25,20 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(history.demo()["1"]["omistaja"], "Opiskelija 04")
         self.assertEqual(history.report()["recent"], [])
 
+    def test_existing_example_pickups_are_upgraded_once(self):
+        with history.connection() as db:
+            db.execute("DELETE FROM meta WHERE key='varied_pickups'")
+            db.execute("UPDATE jobs SET picked=end+900 WHERE sample=1 AND result='valmis'")
+            db.execute("INSERT INTO jobs(printer,start,end,picked,result) VALUES('9',1,2,902,'valmis')")
+        history.initialize()
+        rows = history.report(True)["recent"]
+        self.assertGreater(len({r["picked"]-r["end"] for r in rows if r["picked"]}), 1)
+        self.assertTrue(all(r["picked"] is None for r in rows if r["result"]=="hairio"))
+        with history.connection() as db:
+            self.assertEqual(db.execute("SELECT picked FROM jobs WHERE sample=0").fetchone()[0],902)
+        history.initialize()
+        self.assertEqual(history.report(True)["recent"],rows)
+
     def test_repeated_status_and_pickup(self):
         for offset,state in [(0,"tulostaa"),(1,"tulostaa"),(15,"valmis"),(20,"vapaa"),(30,"vapaa")]:
             history.record("1",state,"Test.stl",self.now-60+offset)

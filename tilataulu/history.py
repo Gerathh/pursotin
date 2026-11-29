@@ -12,6 +12,12 @@ PROFILES = [
     ("4", "Usva", "Sumu Core", "PLA", 180, "hairio"),
 ]
 
+def example_pickup(end, epoch, printer):
+    day = (epoch - end) // DAY
+    minutes = 3 + (day * 13 + int(printer) * 7) % 54
+    return end + minutes * 60
+
+
 @contextmanager
 def connection():
     db = sqlite3.connect(os.environ.get("PURSOTIN_DB", "pursotin.sqlite3"), timeout=10)
@@ -44,8 +50,15 @@ def initialize(now=None):
             ("2","suutin","24"), ("2","alusta","23"), ("3","tiedosto","Sovitin.stl"),
             ("3","omistaja","Opiskelija 02"), ("4","tiedosto","Nuppi.stl")
         ])
-        if db.execute("SELECT 1 FROM meta WHERE key='example_epoch'").fetchone():
+        saved = db.execute("SELECT value FROM meta WHERE key='example_epoch'").fetchone()
+        if saved:
+            if db.execute("INSERT OR IGNORE INTO meta VALUES ('varied_pickups',1)").rowcount:
+                rows = db.execute("""SELECT id,printer,end FROM jobs WHERE sample=1
+                                     AND result='valmis' AND picked=end+900""").fetchall()
+                db.executemany("UPDATE jobs SET picked=? WHERE id=?",
+                               [(example_pickup(r["end"], saved[0], r["printer"]), r["id"]) for r in rows])
             return
+        db.execute("INSERT INTO meta VALUES ('varied_pickups',1)")
         db.execute("INSERT INTO meta VALUES ('example_epoch',?)", (now,))
         db.executemany("INSERT INTO inventory VALUES (?,?,?,?,?,?)", PROFILES)
         for day in range(7):
@@ -58,7 +71,7 @@ def initialize(now=None):
                 db.execute("INSERT INTO jobs(printer,file,start,end,result,picked,sample) VALUES(?,?,?,?,?,?,1)",
                            (profile[0], ["Kotelo.stl","Pidike.stl","Sovitin.stl","Nuppi.stl"][i],
                             end-duration, end, "hairio" if failed else "valmis",
-                            None if failed else end+900))
+                            None if failed else example_pickup(end, now, profile[0])))
 
 def record(printer, state, filename, now):
     with connection() as db:
