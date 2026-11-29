@@ -26,6 +26,7 @@ jobs:
           docker exec lab ./tilataulu/simuloi.sh 1 2 Test.stl
           docker exec lab curl --fail --cacert /var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt https://localhost:8443/api/tilat
           docker exec lab systemctl start pursotin-backup
+          docker exec lab test -s /var/backups/pursotin/board-pursotin.db
           docker exec lab sqlite3 /var/backups/pursotin/board-pursotin.db 'PRAGMA integrity_check' | grep -x ok
       - name: Print service diagnostics on failure
         if: failure()
@@ -39,5 +40,10 @@ jobs:
       - run: |
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:5000/api/demo
           docker compose exec -T board sh -c 'set -a; . /client/credentials; python3 -' < tests/smoke.py
+      - name: Exercise mobile board, details, language and wall display
+        run: |
+          python3 -m venv /tmp/browser-test
+          /tmp/browser-test/bin/pip -q install selenium
+          /tmp/browser-test/bin/python tests/browser.py
       - if: failure()
         run: docker compose logs

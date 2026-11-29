@@ -5,4 +5,5 @@ Description=Snapshot Pursotin SQLite history
 Type=oneshot
 User=pursotin
 UMask=0077
-ExecStart=/usr/bin/sqlite3 /var/lib/pursotin/board.db ".backup '/var/backups/pursotin/board-%u.db'"
+ExecStart=/usr/bin/sqlite3 /var/lib/pursotin/board.db ".backup '/var/backups/pursotin/board-pursotin.tmp'"
+ExecStart=/usr/bin/mv /var/backups/pursotin/board-pursotin.tmp /var/backups/pursotin/board-pursotin.db

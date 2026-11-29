@@ -28,6 +28,7 @@ services:
     restart: unless-stopped
     command: [sh, -c, "set -a; . /client/credentials; exec python3 tilataulu.py"]
     environment:
+      PURSOTIN_WEBHOOK: ${PURSOTIN_WEBHOOK:-}
       WEB_HOST: 0.0.0.0
       MQTT_HOST: broker
       MQTT_CA: /client/ca.crt

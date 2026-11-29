@@ -3,6 +3,7 @@
 import hmac
 import time
 import history
+import events
 import math
 import logging
 import os
@@ -61,9 +62,12 @@ def on_message(client, userdata, msg):
                 tulostin["eta_updated"] = now
         if kentta == "tila":
             arvo = arvo.lower()
-            if not msg.retain and arvo != tulostin.get("tila"):
+            if not msg.retain and (arvo != tulostin.get("tila") or not tulostin.get("confirmed_state")):
                 history.record(numero, arvo, tulostin.get("tiedosto"), now)
+                tulostin["confirmed_state"] = True
                 tulostin["state_since"] = now
+                if arvo in ("vapaa", "valmis", "hairio"):
+                    events.emit(numero, arvo, now)
             tulostin["aika"] = datetime.now().strftime("%H:%M:%S")
         tulostin[kentta] = arvo
 
@@ -214,6 +218,7 @@ def noudettu(numero):
 
 if __name__ == "__main__":
     history.initialize()
+    events.start()
     käynnistä_mqtt()
     from waitress import serve
     serve(app, host=os.environ.get("WEB_HOST", "127.0.0.1"), port=5000)

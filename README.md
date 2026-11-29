@@ -110,11 +110,15 @@ The final playbook task waits until the application answers with an active broke
 
 The [public website](https://gerathh.github.io/pursotin/) contains a standalone browser simulation. The live MQTT board runs on the Debian host.
 
+### Optional external notifications
+
+To send live completion, release and fault events to an existing automation, set `PURSOTIN_WEBHOOK=https://...` in a root-only `/etc/pursotin/notifications` file and restart `pursotin`. The receiver gets a JSON object such as `{"printer":"2","event":"valmis","timestamp":1795968000}`. The receiver can route it to Teams, Telegram or email. The relay is best-effort and logs delivery failures; browser notifications also work independently.
+
 ## Future updates
 
 - Printer reservations, a waiting list and next-user notifications
 - Hardware-tested Bambu, OctoPrint and Moonraker adapters
-- Maintenance scheduling, external notification destinations and per-user accounts
+- Maintenance scheduling and individual operator accounts
 
 ## Authors and contributions
 

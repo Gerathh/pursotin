@@ -1,0 +1,23 @@
+"""Exercise the bilingual example board in the GitHub runner's Chrome browser."""
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+
+options = webdriver.ChromeOptions()
+options.add_argument("--headless=new")
+options.add_argument("--no-sandbox")
+with webdriver.Chrome(options=options) as browser:
+    browser.set_window_size(390, 844)
+    browser.get("http://localhost:5000/?demo")
+    wait = WebDriverWait(browser,15)
+    wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,".kortti")) == 4)
+    assert "65 g" in browser.find_element(By.CSS_SELECTOR,".kortti:nth-child(2) .warning").text
+    browser.find_element(By.CSS_SELECTOR,"#history summary").click()
+    wait.until(lambda d: "Viimeisimmät työt" in d.find_element(By.ID,"history").text)
+    browser.find_element(By.ID,"lang").click()
+    wait.until(lambda d: d.find_element(By.ID,"title").text == "3D printer board")
+    browser.find_element(By.ID,"wall").click()
+    wait.until(lambda d: "wall" in d.find_element(By.TAG_NAME,"body").get_attribute("class"))
+    browser.find_element(By.ID,"wall").click()
+    browser.find_element(By.ID,"mode").click()
+    wait.until(lambda d: d.find_element(By.ID,"title").text == "3D printer board" and "demo" not in d.current_url)

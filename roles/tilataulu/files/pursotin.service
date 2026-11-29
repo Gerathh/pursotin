@@ -5,6 +5,7 @@ Description=Pursotin printer board
 User=pursotin
 WorkingDirectory=/opt/pursotin/tilataulu
 EnvironmentFile=/etc/pursotin/credentials
+EnvironmentFile=-/etc/pursotin/notifications
 Environment=MQTT_CA=/etc/mosquitto/pursotin.crt
 Environment=PURSOTIN_DB=/var/lib/pursotin/board.db
 ExecStart=/usr/bin/python3 /opt/pursotin/tilataulu/tilataulu.py
