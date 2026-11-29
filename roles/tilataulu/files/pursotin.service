@@ -1,0 +1,18 @@
+[Unit]
+Description=Pursotin printer board
+
+[Service]
+User=pursotin
+WorkingDirectory=/opt/pursotin/tilataulu
+EnvironmentFile=/etc/pursotin/credentials
+Environment=MQTT_CA=/etc/mosquitto/pursotin.crt
+Environment=PURSOTIN_DB=/var/lib/pursotin/board.db
+ExecStart=/usr/bin/python3 /opt/pursotin/tilataulu/tilataulu.py
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pursotin
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

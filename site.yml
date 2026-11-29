@@ -1,10 +1,26 @@
-- name: Manage local Mosquitto
+- name: Install Pursotin 0.8 on Debian
   hosts: localhost
   connection: local
   become: true
   vars:
     mosquitto_port: 1886
-
+    publisher_user: "{{ ansible_env.SUDO_USER | default(ansible_user_id, true) }}"
+  pre_tasks:
+    - name: Refresh package index when needed
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 86400
+    - name: Create service account
+      ansible.builtin.user:
+        name: pursotin
+        system: true
+        create_home: false
+        shell: /usr/sbin/nologin
+    - name: Create private configuration directory
+      ansible.builtin.file:
+        path: /etc/pursotin
+        state: directory
+        mode: '0755'
   roles:
     - mosquitto
     - tilataulu

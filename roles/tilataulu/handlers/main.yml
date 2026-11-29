@@ -1,0 +1,10 @@
+- name: Restart Pursotin
+  ansible.builtin.systemd_service:
+    name: pursotin.service
+    daemon_reload: true
+    state: restarted
+- name: Restart HTTPS
+  ansible.builtin.systemd_service:
+    name: pursotin-https.service
+    daemon_reload: true
+    state: restarted

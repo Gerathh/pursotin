@@ -1,2 +1,6 @@
 listener {{ mosquitto_port }} 127.0.0.1
-allow_anonymous true
+allow_anonymous false
+password_file /etc/mosquitto/pursotin.passwd
+acl_file /etc/mosquitto/pursotin.acl
+certfile /etc/mosquitto/pursotin.crt
+keyfile /etc/mosquitto/pursotin.key

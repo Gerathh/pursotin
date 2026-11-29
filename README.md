@@ -1,4 +1,4 @@
-# Pursotin
+# Pursotin 0.8
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -13,365 +13,108 @@ The project was created as a mini-project for the Server Management (Palvelinten
 
 ## Features
 
-- Near real-time status monitoring of multiple 3D printers
-- Printing progress as a percentage
-- Estimated remaining printing time
-- Current print job filename
-- Automatic dashboard updates every second
-- Live summary of available, printing, completed and faulty printers
-- Animated progress bars and colour-coded status indicators with text labels
-- Continuous error indicator pulse, with support for reduced-motion preferences
-- Collection confirmation from the dashboard, enabled only for completed print jobs and while connected
-- MQTT-based reset of the previous print job after collection
-- Dynamic printer cards based on received MQTT data
-- Printer simulation without physical 3D printers
-- Remote communication through Tailscale
-- Automated installation and configuration with Ansible
+The live board opens in Finnish and remembers an English language selection. Each card shows the printer, status, file, progress, remaining time and estimated finish when supplied. An estimated spool weight below **100 g** triggers a visible warning. Open **Lisätiedot ja historia** for model, filament, owner, temperatures, last update, optional camera link and recent jobs. The full-screen button turns the same board into a wall display.
 
-## Technologies
+SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-| Technology | Purpose |
-|---|---|
-| Debian 13 | Operating system |
-| Ansible | Automated installation and configuration |
-| Eclipse Mosquitto | MQTT message broker |
-| Python | Application backend |
-| Paho MQTT | Subscribing to printer updates and publishing collection confirmations |
-| Flask | Web server and API |
-| HTML and CSS | Dashboard structure and appearance |
-| JavaScript | Automatic dashboard updates and collection confirmation |
-| Bash | Printer status and printing simulation |
-| Tailscale | Remote communication between computers |
-| Git and GitHub | Version control |
-
-## Requirements
-
-- Debian 13
-- Internet connection
-- User account with sudo privileges
-- Git and Ansible
-- Web browser
-- Tailscale (optional, required for the remote demonstration)
+**Katso esimerkki** opens four fictional printers and a separate reproducible week of sample history. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
 ## Installation
 
-### 1. Install Git and Ansible
+On a Debian 13 system with systemd and a sudo-capable account:
 
 ```bash
 sudo apt update
-sudo apt install git ansible
-```
-
-### 2. Clone the repository
-
-```bash
+sudo apt install -y git ansible
 git clone https://github.com/Gerathh/pursotin.git
 cd pursotin
-```
-
-### 3. Run the Ansible playbook
-
-```bash
-ansible-playbook site.yml
-```
-
-If sudo requires a password:
-
-```bash
 ansible-playbook site.yml -K
 ```
 
-Ansible installs and configures:
+Open **http://localhost:5000** on the Debian host. For an instant demo, choose **Katso esimerkki**. The playbook installs SQLite, Flask, Waitress, Paho, Mosquitto and Caddy. It provisions the database, demo records, the Linux service account, TLS certificate, MQTT accounts and ACL, operator password, local HTTPS proxy, simulator credentials and a nightly backup. Services start during installation and at boot. No SQL shell, account creation or separate application startup is needed.
 
-- Mosquitto MQTT broker
-- Mosquitto client tools
-- Flask
-- Paho MQTT
-- MQTT listener configuration
-- Mosquitto system service
+**Upgrade from 0.6:** stop the manually launched Python process with Ctrl+C so port 5000 is available. In the repository run `git pull --ff-only` and rerun the playbook. Existing retained fields are loaded as unconfirmed until a fresh message arrives. Old anonymous MQTT publishers need the new authenticated TLS settings. Existing database contents and generated passwords survive reruns.
 
-The MQTT broker uses TCP port `1886` and listens on localhost.
+### Access and accounts
 
-### 4. Start the dashboard
+| Use | Access |
+|---|---|
+| Read the board | Local browser, no login |
+| Mark a completed print collected | Browser prompts for username `operator` and the generated password. Retrieve only that password with `sudo sed -n 's/^OPERATOR_PASSWORD=//p' /etc/pursotin/credentials`. |
+| Send simulator data | The account that ran Ansible has a private Mosquitto client settings file. Override with `-e publisher_user=USERNAME` on first install if needed. |
+| Bridge an HTTP device | Bearer token from the `PUBLISHER_PASSWORD` entry in the root-owned credentials file |
+| Remote browser | Run `ssh -L 5000:127.0.0.1:5000 user@debian-host` on the viewing computer, then open localhost:5000. A Tailscale hostname or IP works for SSH. |
+| Local HTTPS | https://localhost:8443. Trust the installation's Caddy root certificate from `/var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt` on the viewing device. |
+
+Web and MQTT listeners bind to loopback. The self-signed broker certificate identifies localhost and 127.0.0.1, and the scripts verify it. For remote simulation, SSH to the host and run the same scripts there. To run a local publisher from another machine, forward port 1886 through SSH, securely provision the publisher account and trusted broker certificate on that client, and connect to localhost. Avoid distributing the board or operator password to publishers.
+
+### Optional Docker Compose installation
+
+On a Docker host with the Compose plugin, clone the repository and run `docker compose up -d --build`. Open http://localhost:5000. The one-shot initializer provisions accounts, certificates and volumes. SQLite and retained MQTT messages persist across container restarts. The container install serves HTTP on loopback; the systemd backup timer and Caddy proxy belong to the Ansible installation.
 
 ```bash
-cd tilataulu
-python3 tilataulu.py
+docker compose exec -e PURSOTIN_CLIENT_CONFIG=/client board bash simuloi.sh 1 20 Anturikotelo.stl
+docker compose exec board sed -n 's/^OPERATOR_PASSWORD=//p' /client/credentials
 ```
-
-Open the dashboard in your browser:
-
-http://localhost:5000
-
-If you are accessing the dashboard from another computer,
-replace `localhost` with the IP address of the Debian machine
-running the dashboard.
-
-Keep the Python application running and open another terminal for sending printer status updates.
 
 ## Usage
 
-Run the following commands from the `tilataulu` directory.
-
-### Changing printer status
-
-The `tila.sh` script is used to manually change the status of a printer.
-
 ```bash
-./tila.sh 1 vapaa
+./tilataulu/tila.sh 2 vapaa
+./tilataulu/simuloi.sh 1 20 Anturikotelo.stl
 ```
 
-Available status values:
+Use **Merkitse noudetuksi** after physically collecting the finished print. The server requires operator authentication, recent printer data and broker acknowledgements. It clears the previous job and returns the printer to available. Demonstration commands send finite bursts of updates. A silent simulator ages out after 90 seconds, just like a silent device. Run the simulator again or send a new state for another test.
 
-| Value | Description |
+MQTT topics use `tulostin/<numeric-id>/<field>`. Use `tila` with `vapaa`, `tulostaa`, `valmis` or `hairio`. Send `tiedosto` before `tila` when starting a job. Progress is `edistyminen` (0–100) and remaining seconds are `jaljella`. Optional fields are `nimi`, `malli`, `filamentti`, `grammat`, `omistaja`, `suutin`, `alusta` and `kamera` (a camera URL). Publish fresh heartbeat or telemetry at least once every 30 seconds, including while idle. Empty retained values remove a field; clearing the status removes its card. Retained replay never proves a device is online.
+
+```bash
+export XDG_CONFIG_HOME=/etc/pursotin/client
+mosquitto_pub -h localhost -p 1886 -t tulostin/2/nimi -m Havu -r
+mosquitto_pub -h localhost -p 1886 -t tulostin/2/filamentti -m PETG -r
+mosquitto_pub -h localhost -p 1886 -t tulostin/2/grammat -m 65 -r
+```
+
+### Devices with HTTP instead of MQTT
+
+A printer or a small adapter can POST normalized JSON to `/api/tulostin/2/telemetry` with `Authorization: Bearer <publisher password>`. For example, send `{"nimi":"Havu","tila":"tulostaa","tiedosto":"Kotelo.stl","grammat":65}` with content type `application/json`. The backend republishes these fields into the same MQTT topics and processes the state last. An adapter for a read-only HTTP printer would poll its documented endpoint, map its fields and POST them here. The board's history and UI work identically for both paths. A manufacturer-specific mapping and hardware verification are required.
+
+### How many printers support MQTT?
+
+The [ha-bambulab integration](https://github.com/greghesp/ha-bambulab#supported-printers) lists **16 Bambu Lab models** as checked on 29 November 2026. These are candidates for an adapter to Pursotin's topic format. Firmware, LAN settings and read/write permissions matter. See the [integration notes](https://github.com/greghesp/ha-bambulab/blob/main/docs/index.mdx).
+
+| Documented family | Models |
 |---|---|
-| `vapaa` | Available |
-| `tulostaa` | Printing |
-| `valmis` | Ready for collection |
-| `hairio` | Error |
+| A | A1, A1 Mini, A2L |
+| P | P1P, P1S, P2S, P3C |
+| X | X1, X1 Carbon, X1E, X2D |
+| H | H2C, H2D, H2D Pro, H2S, H3C |
 
-For example, to report an error on printer 2:
+No representative market-wide MQTT percentage was found. For illustration only, two native MQTT devices in a fictional four-printer lab give 50% native coverage. The other two could use HTTP adapters. [OctoPrint's MQTT plugin](https://plugins.octoprint.org/plugins/mqtt/) and [Moonraker](https://moonraker.readthedocs.io/en/latest/external_api/introduction/) are host-level integration routes. They do not establish native printer support. [MQTT](https://mqtt.org/) uses lightweight publish/subscribe messages: devices send changes once, the broker distributes them, and retained fields restore the most recent known values after reconnect.
 
-```bash
-./tila.sh 2 hairio
-```
-
-To mark printer 2 as available again:
+## Operations and verification
 
 ```bash
-./tila.sh 2 vapaa
+systemctl status pursotin mosquitto pursotin-https
+journalctl -u pursotin -n 50
+curl -i http://localhost:5000/api/tilat
+curl 'http://localhost:5000/api/history?demo=1'
+systemctl list-timers pursotin-backup.timer
+sudo systemctl start pursotin-backup.service
+sudo sqlite3 /var/backups/pursotin/board-pursotin.db 'PRAGMA integrity_check'
+PYTHONPATH=tilataulu python3 -m unittest discover -s tests
+ansible-playbook site.yml -K
 ```
 
-### Simulating a print job
+The final playbook task waits until the application answers with an active broker connection. A second run on an unchanged host should report zero changes. The backup uses SQLite's online backup API and replaces the previous local snapshot. For recovery, stop `pursotin`, save the current database separately, install the verified backup as `/var/lib/pursotin/board.db` owned by `pursotin` with mode 0600, then restart the service. Keep off-host backups for host loss.
 
-The `simuloi.sh` script simulates a complete printing process.
+The [public website](https://gerathh.github.io/pursotin/) contains a standalone browser simulation. The live MQTT board runs on the Debian host.
 
-```bash
-./simuloi.sh 1 20 Anturikotelo.stl
-```
+## Future updates
 
-The arguments are:
-
-- `1` - Printer number
-- `20` - Printing duration in seconds
-- `Anturikotelo.stl` - File name
-
-During the simulation, the dashboard displays the printing progress and remaining time. Once the simulation finishes, the printer status changes to ready for collection.
-
-### Testing multiple printers
-
-```bash
-./tila.sh 1 vapaa
-./tila.sh 2 hairio
-./tila.sh 3 valmis
-./simuloi.sh 4 30 TestModel.stl
-```
-
-The dashboard should now display four printers with different statuses.
-
-### Confirming collection
-
-When a printer is ready for collection, click **Merkitse noudetuksi** (Mark as collected) on the dashboard. The button is disabled for all other printer states, while a confirmation is in progress, or when the dashboard or MQTT connection is unavailable. The Flask API checks the current status before clearing the retained job data and publishing the available state to MQTT.
-
-The printer returns to available on all connected dashboards. Use this feature only after physically collecting the print. The demo has no user authentication and is intended for a trusted network.
-
-## How it works
-
-The printer simulation scripts publish MQTT messages to the Mosquitto broker. The Python application subscribes to these messages using Paho MQTT.
-
-Flask provides the printer status information through `GET /api/tilat`, and JavaScript fetches the latest information every second to update the dashboard. The dashboard keeps existing printer cards in place so the progress animations continue smoothly.
-
-Collection confirmation also works in the opposite direction: the browser sends a POST request to Flask, which checks that the printer is ready for collection and publishes retained MQTT messages to clear the previous job and mark the printer as available.
-
-```text
-Printer simulation
-        |
-        v
-Mosquitto MQTT broker
-        |
-        v
-Python / Paho MQTT
-        |
-        v
-Flask API
-        |
-        v
-HTML / JavaScript dashboard
-```
-
-MQTT topics follow this structure:
-
-```text
-tulostin/<printer-number>/<field>
-```
-
-For example:
-
-```text
-tulostin/1/tila
-tulostin/1/tiedosto
-tulostin/1/edistyminen
-tulostin/1/jaljella
-```
-
-MQTT retained messages allow the dashboard to receive the latest stored printer information when it starts. Empty retained messages remove individual fields; clearing the printer's status removes its card from the dashboard.
-
-### Collection confirmation API
-
-`POST /api/tulostin/<printer-number>/noudettu` accepts a JSON request and checks the current printer status before publishing changes to MQTT. On success, the old filename, progress and remaining time are cleared from retained MQTT data, and the printer status becomes `vapaa`. The dashboard obtains the updated state through its regular polling.
-
-### Public project website
-
-The [project website](https://gerathh.github.io/pursotin/) is hosted on GitHub Pages and provides an overview and a browser-based simulation. It is separate from the live Flask/MQTT dashboard running on port 5000.
-
-## Remote demonstration with Tailscale
-
-The dashboard and printer simulation can run on separate computers.
-
-Install Tailscale on both Debian machines by following the official installation instructions:
-
-https://tailscale.com/download/linux
-
-Make sure both computers can communicate through Tailscale.
-
-On the computer running Mosquitto:
-
-```bash
-tailscale ip -4
-```
-
-Since Mosquitto listens on localhost, use Tailscale Serve to forward the MQTT port within the tailnet:
-
-```bash
-sudo tailscale serve --bg --tcp=1886 tcp://127.0.0.1:1886
-```
-
-Check the configuration:
-
-```bash
-tailscale serve status
-```
-
-On the second computer, install the MQTT client tools:
-
-```bash
-sudo apt update
-sudo apt install git mosquitto-clients
-```
-
-Clone the repository and enter the dashboard directory:
-
-```bash
-git clone https://github.com/Gerathh/pursotin.git
-cd pursotin/tilataulu
-```
-
-Send a printer status update:
-
-```bash
-MQTT_HOST=100.x.y.z ./tila.sh 2 hairio
-```
-
-Or simulate a print job:
-
-```bash
-MQTT_HOST=100.x.y.z ./simuloi.sh 3 30 TestModel.stl
-```
-
-Replace `100.x.y.z` with the actual Tailscale IP address of the computer running Mosquitto.
-
-The dashboard should now receive printer updates from the remote computer.
-
-This configuration is intended for demonstration purposes in a trusted network, not for public internet access.
-
-## Infrastructure as Code
-
-Ansible is used to automate the installation and configuration of the project dependencies and the MQTT broker.
-
-The configuration is stored in the GitHub repository, which acts as the single source of truth for the managed configuration.
-
-The Ansible roles are designed to be idempotent. Running the playbook again should not make unnecessary changes if the system is already in the desired state.
-
-To verify idempotency, run the playbook twice:
-
-```bash
-ansible-playbook site.yml
-ansible-playbook site.yml
-```
-
-The expected result of the second run is:
-
-```text
-changed=0
-unreachable=0
-failed=0
-```
-
-The Bash scripts are used for printer simulation, not for infrastructure configuration.
-
-## Troubleshooting
-
-### Check if Mosquitto is running
-
-```bash
-systemctl status mosquitto
-```
-
-### Check if Mosquitto is listening on port 1886
-
-```bash
-ss -ltn | grep 1886
-```
-
-### Monitor incoming MQTT messages
-
-```bash
-mosquitto_sub -h 127.0.0.1 -p 1886 -t 'tulostin/#' -v
-```
-
-Press `Ctrl+C` to stop monitoring.
-
-### Check the Flask API
-
-Open the following address in your browser:
-
-http://localhost:5000/api/tilat
-
-This displays the current printer data in JSON format.
-
-### Check the Tailscale connection
-
-```bash
-tailscale status
-tailscale ping 100.x.y.z
-```
-
-## Project structure
-
-```text
-pursotin/
-├── LICENSE
-├── README.md
-├── index.html
-├── site.yml
-├── images/
-│   ├── pursotin.png
-│   └── pursotinlogo.png
-├── roles/
-│   ├── mosquitto/
-│   │   ├── defaults/
-│   │   ├── handlers/
-│   │   ├── tasks/
-│   │   └── templates/
-│   └── tilataulu/
-│       └── tasks/
-└── tilataulu/
-    ├── index.html
-    ├── tilataulu.py
-    ├── tila.sh
-    ├── simuloi.sh
-    └── README-tilataulu.md
-```
+- Printer reservations, a waiting list and next-user notifications
+- Hardware-tested Bambu, OctoPrint and Moonraker adapters
+- Maintenance scheduling, external notification destinations and per-user accounts
 
 ## Authors and contributions
 
@@ -393,7 +136,16 @@ Tommi worked on these components with technical guidance from Jere. Both partici
 
 ## Changelog
 
-Changes are grouped by development stage, newest first. Dates follow the repository's commit history; no formal version numbers are assigned here.
+### 0.8 · 2026-11-29
+
+- Introduced SQLite printer profiles, job history, seven-day statistics and a separate fictional lab.
+- Added bilingual views, wall display, fresh/stale state, ETA, filament warnings, camera links, telemetry details and opt-in browser alerts.
+- Added authenticated HTTP telemetry and operator collection. Automated installation, MQTT TLS and accounts, HTTPS, systemd and backups.
+- Updated the public website and documented MQTT coverage, HTTP adapters and installation.
+
+### 0.6 · 2026-11-29
+
+Baseline before the SQLite release. The entries below describe its development stages.
 
 ### 2026-11-29 – Status colours and accessibility
 

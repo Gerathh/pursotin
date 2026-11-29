@@ -3,6 +3,7 @@
     name:
       - mosquitto
       - mosquitto-clients
+      - openssl
     state: present
 
 - name: Ensure the config directory exists
@@ -12,6 +13,73 @@
     owner: root
     group: root
     mode: '0755'
+
+- name: Generate private credentials once
+  ansible.builtin.shell: |
+    set -eu
+    umask 077
+    secretfile=$(mktemp /etc/pursotin/env.XXXXXX)
+    trap 'rm -f "$secretfile"' EXIT
+    echo "MQTT_PASSWORD=$(openssl rand -hex 32)" > "$secretfile"
+    echo "PUBLISHER_PASSWORD=$(openssl rand -hex 32)" >> "$secretfile"
+    echo "OPERATOR_PASSWORD=$(openssl rand -hex 24)" >> "$secretfile"
+    mv "$secretfile" /etc/pursotin/credentials
+  args:
+    creates: /etc/pursotin/credentials
+  no_log: true
+
+- name: Create hashed Mosquitto accounts
+  ansible.builtin.shell: |
+    set -eu
+    . /etc/pursotin/credentials
+    umask 077
+    pwfile=$(mktemp)
+    trap 'rm -f "$pwfile"' EXIT
+    printf 'board:%s\npublisher:%s\n' "$MQTT_PASSWORD" "$PUBLISHER_PASSWORD" > "$pwfile"
+    mosquitto_passwd -U "$pwfile"
+    install -o root -g mosquitto -m 0640 "$pwfile" /etc/mosquitto/pursotin.passwd
+  args:
+    creates: /etc/mosquitto/pursotin.passwd
+  notify: Restart Mosquitto
+  no_log: true
+
+- name: Create broker TLS identity for localhost
+  ansible.builtin.command:
+    cmd: openssl req -x509 -newkey rsa:3072 -nodes -days 825 -subj /CN=localhost -addext subjectAltName=DNS:localhost,IP:127.0.0.1 -keyout /etc/mosquitto/pursotin.key -out /etc/mosquitto/pursotin.crt
+    creates: /etc/mosquitto/pursotin.crt
+  notify: Restart Mosquitto
+
+- name: Allow broker to read its key
+  ansible.builtin.file:
+    path: /etc/mosquitto/pursotin.key
+    owner: root
+    group: mosquitto
+    mode: '0640'
+
+- name: Limit MQTT access to printer topics
+  ansible.builtin.copy:
+    dest: /etc/mosquitto/pursotin.acl
+    mode: '0644'
+    content: |
+      user board
+      topic readwrite tulostin/+/+
+      user publisher
+      topic write tulostin/+/+
+  notify: Restart Mosquitto
+
+- name: Install simulator settings for the installing user
+  ansible.builtin.shell: |
+    set -eu
+    . /etc/pursotin/credentials
+    umask 077
+    temp=$(mktemp)
+    trap 'rm -f "$temp"' EXIT
+    printf '%s\n' '-u publisher' "-P $PUBLISHER_PASSWORD" '--cafile /etc/mosquitto/pursotin.crt' > "$temp"
+    install -d -m 0755 /etc/pursotin/client
+    install -o {{ publisher_user | quote }} -m 0600 "$temp" /etc/pursotin/client/mosquitto_pub
+  args:
+    creates: /etc/pursotin/client/mosquitto_pub
+  no_log: true
 
 - name: Config local MQTT listener
   ansible.builtin.template:

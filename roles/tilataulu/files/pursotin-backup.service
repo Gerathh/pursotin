@@ -1,0 +1,8 @@
+[Unit]
+Description=Snapshot Pursotin SQLite history
+
+[Service]
+Type=oneshot
+User=pursotin
+UMask=0077
+ExecStart=/usr/bin/sqlite3 /var/lib/pursotin/board.db ".backup '/var/backups/pursotin/board-%u.db'"

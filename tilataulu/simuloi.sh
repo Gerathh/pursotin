@@ -8,6 +8,7 @@ if [ $# -lt 2 ]; then
   exit 1
 fi
 NUM="$1"; KESTO="$2"; TIEDOSTO="${3:-Esimerkki.stl}"
+export XDG_CONFIG_HOME="${PURSOTIN_CLIENT_CONFIG:-/etc/pursotin/client}"
 MQTT_HOST="${MQTT_HOST:-localhost}"
 pub() { mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1886}" -t "tulostin/$NUM/$1" -m "$2" -r; }
 

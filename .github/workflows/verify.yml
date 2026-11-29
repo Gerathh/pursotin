@@ -1,0 +1,43 @@
+name: Verify Pursotin
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  debian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Debian 13 systemd test host
+        run: |
+          docker build -t pursotin-test - <<'EOF'
+          FROM debian:13
+          RUN apt-get update && apt-get install -y systemd systemd-sysv ansible python3 sudo curl
+          CMD ["/sbin/init"]
+          EOF
+          docker run --detach --privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock --name lab -v "$PWD:/src:ro" -w /src pursotin-test
+      - name: Install twice and verify SQLite, TLS, MQTT and pickup
+        run: |
+          docker exec lab ansible-playbook site.yml
+          docker exec lab ansible-playbook site.yml | tee second.log
+          grep -Eq 'changed=0 .*unreachable=0 .*failed=0' second.log
+          docker exec -e PYTHONPATH=/src/tilataulu lab python3 -m unittest discover -s tests
+          docker exec lab sh -c 'set -a; . /etc/pursotin/credentials; python3 tests/smoke.py'
+          docker exec lab ./tilataulu/simuloi.sh 1 2 Test.stl
+          docker exec lab curl --fail --cacert /var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt https://localhost:8443/api/tilat
+          docker exec lab systemctl start pursotin-backup
+          docker exec lab sqlite3 /var/backups/pursotin/board-pursotin.db 'PRAGMA integrity_check' | grep -x ok
+      - name: Print service diagnostics on failure
+        if: failure()
+        run: docker exec lab journalctl -u pursotin -u mosquitto -u pursotin-https --no-pager -n 80
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: |
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:5000/api/demo
+          docker compose exec -T board sh -c 'set -a; . /client/credentials; python3 -' < tests/smoke.py
+      - if: failure()
+        run: docker compose logs

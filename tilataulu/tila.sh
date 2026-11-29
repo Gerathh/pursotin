@@ -12,6 +12,7 @@ case "$2" in
   vapaa|tulostaa|hairio|valmis) ;;
   *) echo "Tuntematon tila '$2'. Käytä: vapaa, tulostaa, hairio tai valmis" >&2; exit 1 ;;
 esac
+export XDG_CONFIG_HOME="${PURSOTIN_CLIENT_CONFIG:-/etc/pursotin/client}"
 MQTT_HOST="${MQTT_HOST:-localhost}"
 # -r = retain: taulu saa viimeisimmän tilan heti kun se käynnistyy
 if [ $# -eq 3 ]; then

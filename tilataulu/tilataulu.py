@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Tilataulu: kuuntelee MQTT-viestejä (paho) ja jakaa tilan selaimelle (flask)."""
+import hmac
+import time
+import history
+import math
 import logging
 import os
 import threading
@@ -11,10 +15,11 @@ from flask import Flask, jsonify, request, send_from_directory
 MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")  # Tailscale-IP tai nimi, esim. 100.x.y.z
 MQTT_PORT = int(os.environ.get("MQTT_PORT", "1886"))
 TOPIC = "tulostin/+/+"  # tulostin/<numero>/<kenttä>
-KENTAT = {"tila", "tiedosto", "edistyminen", "jaljella"}
+KENTAT = {"tila", "tiedosto", "edistyminen", "jaljella", "nimi", "malli", "omistaja", "suutin", "alusta", "filamentti", "grammat", "heartbeat", "kamera"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16384
 logging.getLogger("werkzeug").setLevel(logging.ERROR)  # ei GET-rivejä lokiin
 tilat = {}  # {"2": {"tila": "valmis", "tiedosto": "Kiinnike.stl", "aika": "12:34:56"}}
 lukko = threading.Lock()
@@ -32,20 +37,36 @@ def on_message(client, userdata, msg):
     if len(osat) != 3 or osat[2] not in KENTAT:
         return
     numero, kentta = osat[1], osat[2]
+    if not numero.isascii() or not numero.isdigit() or len(numero) > 12 or len(msg.payload) > 1024:
+        return
+    now = int(time.time())
     arvo = msg.payload.decode("utf-8", errors="replace").strip()
     with lukko:
+        if kentta in ("nimi", "malli"):
+            history.save_profile(numero, kentta, arvo or None)
         if arvo == "":  # tyhjä retain-viesti poistaa kentän (tai koko tulostimen)
             if kentta == "tila":
+                if not msg.retain:
+                    history.record(numero, "poistettu", None, now)
                 tilat.pop(numero, None)
             else:
                 tilat.get(numero, {}).pop(kentta, None)
             return
-        tulostin = tilat.setdefault(numero, {})
+        if numero not in tilat:
+            tilat[numero] = history.profile(numero)
+        tulostin = tilat[numero]
+        if not msg.retain:
+            tulostin["seen"] = now
+            if kentta == "jaljella":
+                tulostin["eta_updated"] = now
         if kentta == "tila":
             arvo = arvo.lower()
+            if not msg.retain and arvo != tulostin.get("tila"):
+                history.record(numero, arvo, tulostin.get("tiedosto"), now)
+                tulostin["state_since"] = now
             tulostin["aika"] = datetime.now().strftime("%H:%M:%S")
         tulostin[kentta] = arvo
-    print(f"Tulostin {numero}: {kentta} = {arvo}")
+
 
 
 def käynnistä_mqtt():
@@ -55,6 +76,10 @@ def käynnistä_mqtt():
     except AttributeError:  # paho-mqtt 1.x
         client = mqtt.Client()
     mqtt_client = client
+    if os.environ.get("MQTT_PASSWORD"):
+        client.username_pw_set("board", os.environ["MQTT_PASSWORD"])
+    if os.environ.get("MQTT_CA"):
+        client.tls_set(os.environ["MQTT_CA"])
     client.on_connect = on_connect
     client.on_message = on_message
     client.connect_async(MQTT_HOST, MQTT_PORT, keepalive=30)
@@ -73,11 +98,58 @@ def logo():
     )
 
 
+def is_stale(t):
+    return time.time() - t.get("seen", 0) > 90
+
+@app.get("/api/demo")
+def demo():
+    return jsonify(history.demo())
+
+@app.get("/api/history")
+def jobs():
+    return jsonify(history.report(request.args.get("demo") == "1", request.args.get("printer")))
+
+@app.post("/api/tulostin/<numero>/telemetry")
+def telemetry(numero):
+    """Accept normalized HTTP telemetry from a printer or an adapter."""
+    password = os.environ.get("PUBLISHER_PASSWORD", "")
+    token = request.headers.get("Authorization", "")
+    if not password or not hmac.compare_digest(token.encode(), ("Bearer " + password).encode()):
+        return jsonify(error="Publisher token required"), 401
+    fields = request.get_json(silent=True)
+    if not (numero.isascii() and numero.isdigit() and len(numero) <= 12 and
+            isinstance(fields, dict) and fields and fields.keys() <= KENTAT):
+        return jsonify(error="Invalid printer or fields"), 400
+    for key, value in fields.items():
+        if type(value) not in (str, int, float) or len(str(value).encode()) > 1024:
+            return jsonify(error="Invalid value"), 400
+        if key == "tila" and value not in ("tulostaa","vapaa","valmis","hairio"):
+            return jsonify(error="Invalid state"), 400
+        if key in ("jaljella","edistyminen","grammat","suutin","alusta"):
+            try:
+                number = float(value)
+            except ValueError:
+                return jsonify(error="Invalid number"), 400
+            if not math.isfinite(number) or number < 0 or (key == "edistyminen" and number > 100):
+                return jsonify(error="Invalid range"), 400
+    client = mqtt_client
+    if not client or not client.is_connected():
+        return jsonify(error="Broker unavailable"), 503
+    try:
+        for key in sorted(fields, key=lambda k: k == "tila"):
+            receipt = client.publish(f"tulostin/{numero}/{key}", str(fields[key]), qos=1, retain=True)
+            receipt.wait_for_publish(timeout=2)
+            if not receipt.is_published():
+                raise RuntimeError()
+    except (RuntimeError,ValueError):
+        return jsonify(error="Incomplete publish; retry the snapshot"), 503
+    return jsonify(ok=True)
+
 @app.route("/api/tilat")
 def api_tilat():
     with lukko:
         # näytetään vain tulostimet, joille on asetettu tila
-        vastaus = jsonify({n: t for n, t in tilat.items() if "tila" in t})
+        vastaus = jsonify({n: dict(t, stale=is_stale(t)) for n, t in tilat.items() if "tila" in t})
     vastaus.headers["X-MQTT-Connected"] = (
         "1" if mqtt_client is not None and mqtt_client.is_connected() else "0"
     )
@@ -92,8 +164,14 @@ def noudettu(numero):
     if not numero.isascii() or not numero.isdigit():
         return jsonify(error="Virheellinen tulostimen numero"), 400
 
+    auth = request.authorization
+    password = os.environ.get("OPERATOR_PASSWORD", "")
+    if not password or not auth or auth.username != "operator" or not hmac.compare_digest((auth.password or "").encode(), password.encode()):
+        return jsonify(error="Operator login required"), 401, {"WWW-Authenticate": 'Basic realm="Pursotin"'}
     client = mqtt_client
     with lukko:
+        if is_stale(tilat.get(numero, {})):
+            return jsonify(error="Tilatieto on vanhentunut"), 409
         if tilat.get(numero, {}).get("tila") != "valmis":
             return jsonify(error="Tulostus ei ole valmis noudettavaksi"), 409
         if numero in kuittaukset:
@@ -105,7 +183,7 @@ def noudettu(numero):
     try:
         # Tyhjät retained-viestit poistavat vanhan työn tiedot.
         # Julkaistaan vapaa vasta kun vanhat kentät on kuitattu brokerilta.
-        for kentta in ("tiedosto", "edistyminen", "jaljella"):
+        for kentta in ("tiedosto", "edistyminen", "jaljella", "omistaja"):
             info = client.publish(
                 f"tulostin/{numero}/{kentta}", b"", qos=1, retain=True
             )
@@ -135,5 +213,7 @@ def noudettu(numero):
 
 
 if __name__ == "__main__":
+    history.initialize()
     käynnistä_mqtt()
-    app.run(host="0.0.0.0", port=5000)
+    from waitress import serve
+    serve(app, host=os.environ.get("WEB_HOST", "127.0.0.1"), port=5000)

@@ -1,0 +1,14 @@
+[Unit]
+Description=Pursotin local HTTPS
+
+[Service]
+User=caddy
+StateDirectory=pursotin-caddy
+Environment=XDG_DATA_HOME=/var/lib/pursotin-caddy
+Environment=XDG_CONFIG_HOME=/var/lib/pursotin-caddy
+ExecStart=/usr/bin/caddy run --config /etc/pursotin/Caddyfile --adapter caddyfile
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,85 @@
-- name: Asentta tilataulun Python-kirjastot
+- name: Install application and backup dependencies
   ansible.builtin.apt:
-    name:
-      - python3-flask
-      - python3-paho-mqtt
+    policy_rc_d: 101
+    name: [sqlite3, python3-flask, python3-paho-mqtt, python3-waitress, caddy]
     state: present
+
+- name: Create application directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner }}"
+    mode: "{{ item.mode }}"
+    state: directory
+  loop:
+    - {path: /opt/pursotin/images, owner: root, mode: '0755'}
+    - {path: /var/lib/pursotin, owner: pursotin, mode: '0700'}
+    - {path: /var/backups/pursotin, owner: pursotin, mode: '0700'}
+
+- name: Install dashboard
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/tilataulu/"
+    dest: /opt/pursotin/tilataulu/
+    directory_mode: '0755'
+    mode: preserve
+  notify: Restart Pursotin
+
+- name: Install brand image
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/images/pursotinlogo.png"
+    dest: /opt/pursotin/images/pursotinlogo.png
+    mode: '0644'
+
+- name: Initialize SQLite schema and isolated example dataset
+  ansible.builtin.command:
+    argv: [runuser, -u, pursotin, --, /usr/bin/python3, -c, "import history; history.initialize()"]
+    chdir: /opt/pursotin/tilataulu
+  environment:
+    PURSOTIN_DB: /var/lib/pursotin/board.db
+  changed_when: false
+
+- name: Install units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: '0644'
+  loop: [pursotin.service, pursotin-backup.service, pursotin-backup.timer, pursotin-https.service]
+  notify:
+    - Restart Pursotin
+    - Restart HTTPS
+
+- name: Install independent HTTPS proxy configuration
+  ansible.builtin.copy:
+    dest: /etc/pursotin/Caddyfile
+    mode: '0644'
+    content: |
+      {
+          admin off
+          auto_https disable_redirects
+          skip_install_trust
+      }
+      https://localhost:8443 {
+          bind 127.0.0.1
+          tls internal
+          reverse_proxy 127.0.0.1:5000
+      }
+  notify: Restart HTTPS
+
+- name: Apply configuration changes before checking services
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable dashboard, HTTPS and nightly backups at boot
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: [pursotin.service, pursotin-https.service, pursotin-backup.timer]
+
+- name: Verify dashboard and broker connection
+  ansible.builtin.uri:
+    url: http://127.0.0.1:5000/api/tilat
+    return_content: true
+  register: board_health
+  until: board_health.status == 200 and board_health.x_mqtt_connected | default('0') == '1'
+  retries: 15
+  delay: 2

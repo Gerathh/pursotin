@@ -1,0 +1,43 @@
+x-runtime: &runtime
+  image: pursotin:0.8
+  build: .
+services:
+  init:
+    <<: *runtime
+    command: [sh, /opt/pursotin/containers/init.sh]
+    volumes:
+      - broker-config:/broker
+      - client-config:/client
+      - store:/data
+      - retained:/retained
+  broker:
+    <<: *runtime
+    depends_on:
+      init: {condition: service_completed_successfully}
+    restart: unless-stopped
+    command: [mosquitto, -c, /broker/mosquitto.conf]
+    volumes:
+      - broker-config:/broker:ro
+      - retained:/retained
+  board:
+    <<: *runtime
+    depends_on:
+      init: {condition: service_completed_successfully}
+      broker: {condition: service_started}
+    user: pursotin
+    restart: unless-stopped
+    command: [sh, -c, "set -a; . /client/credentials; exec python3 tilataulu.py"]
+    environment:
+      WEB_HOST: 0.0.0.0
+      MQTT_HOST: broker
+      MQTT_CA: /client/ca.crt
+      PURSOTIN_DB: /data/board.db
+    ports: ["127.0.0.1:5000:5000"]
+    volumes:
+      - client-config:/client:ro
+      - store:/data
+volumes:
+  broker-config:
+  client-config:
+  store:
+  retained:
