@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tilataulu</title>
+  <style>
+    :root {
+      --bg: #edf1ee; --ink: #1a3a32; --muted: #4d6359; --card: #ffffff; --line: #dbe3de;
+      --vapaa: #5b6770;   --vapaa-bg: #e9edf1;
+      --tulostaa: #c98a00; --tulostaa-bg: #fdf0cf;
+      --valmis: #087a55;  --valmis-bg: #d9f3e6;
+      --hairio: #b83a3a;  --hairio-bg: #fce6e8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { background: #1a3a32; color: #fff; padding: 1.4rem 2rem;
+             display: flex; justify-content: space-between; align-items: center; }
+    header .logo { font-weight: 700; font-size: 1.2rem; }
+    header .logo span { color: #9fd9b8; margin-right: .5rem; }
+    header .demo { opacity: .85; }
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+    h1 { font-size: 2.6rem; margin: 0 0 .5rem; letter-spacing: -0.03em; }
+    #yhteenveto { color: var(--muted); margin-bottom: 2rem; }
+    #taulu { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.2rem; }
+    .kortti { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+              padding: 1.5rem; }
+    .ylä { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .ylä h2 { margin: 0; font-size: 1.5rem; }
+    .merkki { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .9rem;
+              border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .merkki::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+    .alateksti { margin: 1.2rem 0 1.1rem; color: var(--muted); font-size: 1.05rem; }
+    .rivi2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; }
+    .rivi2 b { font-size: 1.05rem; }
+    .palkki { height: 10px; background: #e6ebe8; border-radius: 99px; margin-top: .8rem; overflow: hidden; }
+    .palkki > div { height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .vapaa .merkki { color: var(--vapaa); background: var(--vapaa-bg); }
+    .tulostaa .merkki { color: var(--tulostaa); background: var(--tulostaa-bg); }
+    .valmis .merkki { color: var(--valmis); background: var(--valmis-bg); }
+    .hairio .merkki { color: var(--hairio); background: var(--hairio-bg); }
+    .tulostaa .palkki > div { background: var(--tulostaa); }
+    .valmis .palkki > div { background: var(--valmis); }
+    .hairio .palkki > div { background: var(--hairio); }
+    footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.2rem;
+             color: var(--muted); font-size: .95rem; }
+    .tyhja { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><span>◇</span>Tulostuslaboratorio</div>
+    <div class="demo">Paikallinen demo</div>
+  </header>
+  <main>
+    <h1>3D-tulostimien tilataulu</h1>
+    <div id="yhteenveto">Odotetaan viestejä...</div>
+    <div id="taulu"></div>
+    <footer id="alapalkki">Ei yhteyttä</footer>
+  </main>
+
+  <script>
+    const TILAT = { vapaa: "Vapaa", tulostaa: "Tulostaa", valmis: "Valmis noudettavaksi", hairio: "Häiriö" };
+
+    function jaljella(s) {
+      s = parseInt(s, 10);
+      if (isNaN(s)) return null;
+      return s >= 60 ? Math.round(s / 60) + " min" : s + " s";
+    }
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function kortti(numero, t) {
+      const tila = TILAT[t.tila] ? t.tila : "vapaa";
+      const k = el("div", "kortti " + tila);
+
+      const ylä = el("div", "ylä");
+      ylä.appendChild(el("h2", null, "Tulostin " + numero.padStart(2, "0")));
+      ylä.appendChild(el("span", "merkki", TILAT[t.tila] || t.tila));
+      k.appendChild(ylä);
+
+      let ala, otsikko, prosentti = null;
+      const tiedosto = t.tiedosto || "";
+      if (tila === "tulostaa") {
+        ala = tiedosto || "Tulostetaan";
+        const j = jaljella(t.jaljella);
+        otsikko = j ? "Arvioitu tulostusaika jäljellä: " + j : "Tulostus käynnissä";
+        if (t.edistyminen !== undefined) prosentti = parseInt(t.edistyminen, 10);
+      } else if (tila === "valmis") {
+        ala = (tiedosto ? tiedosto + " · " : "") + "Odottaa noutoa";
+        otsikko = "Tulostus päättynyt";
+        prosentti = 100;
+      } else if (tila === "hairio") {
+        ala = (tiedosto ? tiedosto + " · " : "") + "Tarkista tulostin";
+        otsikko = "Aika-arvio keskeytetty";
+        if (t.edistyminen !== undefined) prosentti = parseInt(t.edistyminen, 10);
+      } else {
+        ala = "Tulostusalusta tyhjä";
+        otsikko = "Valmis seuraavaan työhön";
+      }
+      k.appendChild(el("div", "alateksti", ala));
+
+      const rivi = el("div", "rivi2");
+      rivi.appendChild(el("span", null, otsikko));
+      if (prosentti !== null && !isNaN(prosentti)) {
+        rivi.appendChild(el("b", null, prosentti + " %"));
+        k.appendChild(rivi);
+        const palkki = el("div", "palkki");
+        const taytto = el("div");
+        taytto.style.width = Math.max(0, Math.min(100, prosentti)) + "%";
+        palkki.appendChild(taytto);
+        k.appendChild(palkki);
+      } else {
+        k.appendChild(rivi);
+      }
+      return k;
+    }
+
+    function piirra(tilat) {
+      const numerot = Object.keys(tilat).sort((a, b) => a - b);
+      const taulu = document.getElementById("taulu");
+      taulu.replaceChildren(...numerot.map(n => kortti(n, tilat[n])));
+      const vapaita = numerot.filter(n => tilat[n].tila === "vapaa").length;
+      document.getElementById("yhteenveto").textContent = numerot.length === 0
+        ? "Odotetaan viestejä..."
+        : numerot.length + " tulostinta · Vapaana nyt " + vapaita + "/" + numerot.length;
+    }
+
+    async function paivita() {
+      const alapalkki = document.getElementById("alapalkki");
+      try {
+        const vastaus = await fetch("/api/tilat");
+        piirra(await vastaus.json());
+        alapalkki.textContent = "Päivitetty " + new Date().toLocaleTimeString("fi-FI") + " · Yhteys OK";
+      } catch (e) {
+        alapalkki.textContent = "Ei yhteyttä taulun palvelimeen";
+      }
+    }
+    paivita();
+    setInterval(paivita, 1000);
+  </script>
+</body>
+</html>
