@@ -4,8 +4,8 @@ Pursotin is a web-based status board for 3D printers. It shows which printers ar
 
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
-**Lead developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
-**Project contributor:** Tommi Karell  
+**Developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
+**Co-developer:** Tommi Karell  
 **License:** [GNU General Public License v3.0](LICENSE)  
 **Project website:** [Explore Pursotin](https://gerathh.github.io/pursotin/)
 
