@@ -62,6 +62,13 @@ def index():
     return send_from_directory(HERE, "index.html")
 
 
+@app.route("/images/pursotinlogo.png")
+def logo():
+    return send_from_directory(
+        os.path.join(HERE, "..", "images"), "pursotinlogo.png"
+    )
+
+
 @app.route("/api/tilat")
 def api_tilat():
     with lukko:

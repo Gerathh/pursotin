@@ -512,7 +512,31 @@
         transition: none !important;
       }
     }
+  
+    .brand-logo {
+      display: block;
+      width: 206px;
+      height: 58px;
+      object-fit: cover;
+      object-position: center;
+      background: #fff;
+      border: 1px solid #d5e5fb;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 750px) {
+      .brand-logo {
+        width: 148px;
+        height: 43px;
+        border-radius: 8px;
+      }
+      .logo .logo-caption { display: none; }
+      .header-inner { flex-wrap: wrap; }
+    }
+
   </style>
+  <link rel="icon" type="image/png" href="/images/pursotinlogo.png">
 </head>
 
 <body>
@@ -520,22 +544,10 @@
   <header>
     <div class="header-inner">
       <div class="logo">
-        <div class="logo-icon">
-          <svg viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="1.5"
-               stroke-linejoin="round">
-            <path d="M12 3 21 8 12 13 3 8Z"/>
-            <path d="m3 12 9 5 9-5"/>
-            <path d="m3 16 9 5 9-5"/>
-          </svg>
-        </div>
-
-        <div>
-          <div class="logo-name">Pursotin</div>
-          <div class="logo-caption">Tulostuslaboratorio</div>
-        </div>
+        <img class="brand-logo"
+             src="/images/pursotinlogo.png"
+             alt="Pursotin" width="206" height="58">
+        <div class="logo-caption">Tulostuslaboratorio</div>
       </div>
 
       <div class="demo">
