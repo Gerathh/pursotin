@@ -81,6 +81,10 @@ docker compose exec -e PURSOTIN_CLIENT_CONFIG=/client board bash simuloi.sh 1 20
 docker compose exec board sed -n 's/^OPERATOR_PASSWORD=//p' /client/credentials
 ```
 
+### Local classroom demo without a pickup login
+
+On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/local-demo` once. Open http://localhost:5000 directly or through the documented SSH tunnel. **Merkitse noudetuksi** now confirms pickup without a sign-in prompt. The setting survives restarts and playbook runs. Remove the file with `sudo rm /etc/pursotin/local-demo` to restore the login. This opt-in applies to local pickup requests on port 5000; telemetry still requires its publisher token.
+
 ## Usage
 
 ```bash
