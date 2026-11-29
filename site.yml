@@ -1,0 +1,9 @@
+- name: Manage local Mosquitto
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    mosquitto_port: 1886
+
+  roles:
+    - mosquitto

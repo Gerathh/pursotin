@@ -1,0 +1,29 @@
+- name: Install Mosquitto and the client tools
+  ansible.builtin.apt:
+    name:
+      - mosquitto
+      - mosquitto-clients
+    state: present
+
+- name: Ensure the config directory exists
+  ansible.builtin.file:
+    path: /etc/mosquitto/conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Config local MQTT listener
+  ansible.builtin.template:
+    src: h4.conf.j2
+    dest: /etc/mosquitto/conf.d/h4.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Mosquitto
+
+- name: Ensure Mosquitto is running and enabled
+  ansible.builtin.service:
+    name: mosquitto
+    state: started
+    enabled: true
