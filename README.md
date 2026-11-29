@@ -1,4 +1,4 @@
-# Pursotin 0.8.1
+# Pursotin 0.8.2
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -13,11 +13,11 @@ The project was created as a mini-project for the Server Management (Palvelinten
 
 ## Features
 
-The live board opens in Finnish and remembers an English language selection. Each card shows the printer, status, file, progress, remaining time and estimated finish when supplied. An estimated spool weight below **100 g** triggers a visible warning. Open **Lisätiedot ja historia** for model, filament, owner, temperatures, last update, optional camera link and recent jobs. The full-screen button turns the same board into a wall display.
+The live board opens in Finnish and remembers an English language selection. Each card shows the printer, status, file, progress, remaining time and estimated finish when supplied. An estimated spool weight below **100 g** triggers a visible warning. Open **Lisätiedot ja historia** for model, filament, owner, temperatures, last update, optional camera link and recent jobs. The compact globe and FI/EN control in the top header switches language. The adjacent wall display button opens full screen and remains available to exit. The example lab link and optional browser alerts are placed in the footer to keep the main board clear.
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.8.1 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.8.2 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -83,7 +83,7 @@ docker compose exec board sed -n 's/^OPERATOR_PASSWORD=//p' /client/credentials
 
 ### Local classroom demo without a pickup login
 
-On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/local-demo` once. Open http://localhost:5000 directly or through the documented SSH tunnel. **Merkitse noudetuksi** now confirms pickup without a sign-in prompt. The setting survives restarts and playbook runs. Remove the file with `sudo rm /etc/pursotin/local-demo` to restore the login. This opt-in applies to local pickup requests on port 5000; telemetry still requires its publisher token.
+On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/local-demo` once, or enable the same persistent setting during installation with `ansible-playbook site.yml -K -e pursotin_local_demo=true`. Open http://localhost:5000 directly or through the documented SSH tunnel. **Merkitse noudetuksi** now confirms pickup without a sign-in prompt. The setting survives restarts and playbook runs. Remove the file with `sudo rm /etc/pursotin/local-demo` to restore the login. This opt-in applies to local pickup requests on port 5000; telemetry still requires its publisher token.
 
 ## Usage
 
@@ -92,7 +92,7 @@ On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/loca
 ./tilataulu/simuloi.sh 1 20 Anturikotelo.stl
 ```
 
-Use **Merkitse noudetuksi** after physically collecting the finished print. The server requires operator authentication, recent printer data and broker acknowledgements. It clears the previous job and returns the printer to available. Demonstration commands send finite bursts of updates. A silent simulator ages out after 90 seconds, just like a silent device. Run the simulator again or send a new state for another test.
+Use **Merkitse noudetuksi** after physically collecting the finished print. The server requires recent printer data and broker acknowledgements. Operator authentication is required unless the explicitly enabled localhost classroom demo is in use. It clears the previous job and returns the printer to available. Demonstration commands send finite bursts of updates. A silent simulator ages out after 90 seconds, just like a silent device. Run the simulator again or send a new state for another test.
 
 MQTT topics use `tulostin/<numeric-id>/<field>`. Use `tila` with `vapaa`, `tulostaa`, `valmis` or `hairio`. Send `tiedosto` before `tila` when starting a job. Progress is `edistyminen` (0–100) and remaining seconds are `jaljella`. Optional fields are `nimi`, `malli`, `filamentti`, `grammat`, `omistaja`, `suutin`, `alusta` and `kamera` (a camera URL). Publish fresh heartbeat or telemetry at least once every 30 seconds, including while idle. Empty retained values remove a field; clearing the status removes its card. Retained replay never proves a device is online.
 
@@ -167,6 +167,14 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.8.2 · 2026-11-29
+
+- Simplified the board layout: globe and FI/EN language switch, plus wall display, in the header.
+- Moved optional browser alerts and the live/example navigation to the footer.
+- Kept the wall display exit control accessible and added accessible names and pressed states to utility buttons.
+- Added an explicit Ansible option for persistent localhost classroom pickup without a sign-in prompt; authenticated access remains the default.
+- Updated the public website, installation guide and version identifiers.
 
 ### 0.8.1 · 2026-11-29
 

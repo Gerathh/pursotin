@@ -22,7 +22,8 @@ let connected = false;
 let notifications = false;
 function wall(active) {
   document.body.classList.toggle("wall",active);
-  $("#wall").textContent = active ? tr("Poistu infonäytöstä","Exit wall display") : tr("Koko näytön infotaulu","Wall display");
+  $("#wall").textContent = active ? tr("Poistu infonäytöstä","Exit wall display") : tr("Infonäyttö","Wall display");
+  $("#wall").setAttribute("aria-pressed", String(active));
 }
 wall(false);
 $("#wall").onclick = async () => {
@@ -34,7 +35,9 @@ $("#wall").onclick = async () => {
   } catch { /* Display layout also works in a window. */ }
 };
 document.addEventListener("fullscreenchange", () => wall(Boolean(document.fullscreenElement)));
-$("#lang").textContent = en ? "Suomi" : "English";
+$("#lang-label").textContent = en ? "EN" : "FI";
+$("#lang").setAttribute("aria-label", en ? "Switch language to Finnish" : "Vaihda kieleksi englanti");
+$("#lang").title = en ? "Suomi" : "English";
 $("#lang").onclick = () => { localStorage.setItem("lang", en ? "fi" : "en"); location.reload(); };
 $("#mode").textContent = sample ? tr("Avaa live-taulu","Open live board") : tr("Katso esimerkki","Explore example");
 $("#mode").href = preview ? "../" : sample ? "/" : "/?demo";
@@ -44,7 +47,10 @@ $("#subtitle").textContent = sample ? tr("Esimerkkilaboratorio · Kuvitteellinen
 $("#alerts").hidden = sample || !("Notification" in window) || !window.isSecureContext;
 $("#alerts").textContent = tr("Selainilmoitukset","Browser alerts");
 $("#alerts").onclick = async () => {
-  notifications = !notifications && await Notification.requestPermission() === "granted";
+  try {
+    notifications = !notifications && await Notification.requestPermission() === "granted";
+  } catch { notifications = false; }
+  $("#alerts").setAttribute("aria-pressed", String(notifications));
   $("#alerts").textContent = notifications ? tr("Ilmoitukset käytössä","Alerts enabled") : tr("Ilmoitukset pois","Alerts off");
 };
 function clock(seconds, date=false) {

@@ -15,6 +15,16 @@
     - {path: /var/lib/pursotin, owner: pursotin, mode: '0700'}
     - {path: /var/backups/pursotin, owner: pursotin, mode: '0700'}
 
+- name: Opt in to persistent localhost classroom pickup
+  ansible.builtin.copy:
+    dest: /etc/pursotin/local-demo
+    content: ""
+    owner: root
+    group: root
+    mode: '0644'
+    force: false
+  when: pursotin_local_demo | default(false) | bool
+
 - name: Install dashboard
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/tilataulu/"

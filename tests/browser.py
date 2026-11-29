@@ -14,6 +14,9 @@ with webdriver.Chrome(options=options) as browser:
     assert "65 g" in browser.find_element(By.CSS_SELECTOR,".kortti:nth-child(2) .warning").text
     browser.find_element(By.CSS_SELECTOR,"#history summary").click()
     wait.until(lambda d: "Viimeisimmät työt" in d.find_element(By.ID,"history").text)
+    assert browser.find_element(By.CSS_SELECTOR,"header #lang").is_displayed()
+    assert browser.find_element(By.CSS_SELECTOR,"footer #mode").is_displayed()
+    assert browser.find_element(By.CSS_SELECTOR,"footer #alerts").get_attribute("aria-pressed") == "false"
     browser.find_element(By.ID,"lang").click()
     wait.until(lambda d: d.find_element(By.ID,"title").text == "3D printer board")
     browser.find_element(By.ID,"wall").click()

@@ -595,17 +595,46 @@
   [hidden]{display:none!important} .tools{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
 .tools button,.tools a,summary{font:inherit;color:inherit;cursor:pointer} .tools button,.tools a{background:#19263a;border:1px solid #53667d;border-radius:.6rem;padding:.5rem .85rem;text-decoration:none}
 details{margin-top:1rem;border-top:1px solid #485468;padding:.8rem 0} .warning{color:#ffca7d;font-weight:650} .facts{line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
-.wall header,.wall .secondary,.wall .nouto,.wall #history{display:none} .wall main{max-width:none} .stale{--status:#ced2df;--status-bg:#364051}
+.wall .secondary,.wall .nouto,.wall #history{display:none} .wall main{max-width:none} .stale{--status:#ced2df;--status-bg:#364051}
 #yhteenveto{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}.kortti{min-height:0}.kortti h2{margin:0;overflow-wrap:anywhere}.camera{color:#b6d9ff}.rivi2,.warning{overflow-wrap:anywhere}.warning:empty{display:none}summary{padding:.35rem 0}summary:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #b6d9ff;outline-offset:3px}
+  /* Compact utility controls; the printer cards remain the main content. */
+  .header-actions,.footer-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+  .header-actions{justify-content:flex-end}
+  .version{font-size:.75rem;color:var(--muted)}
+  .utility{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.45rem .8rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:.6rem;font:inherit;font-size:.85rem;cursor:pointer}
+  .utility:hover{background:#192d46;border-color:#6884a5}
+  .utility svg{width:19px;height:19px;flex-shrink:0}
+  .footer-actions a,.footer-actions button{background:none;border:0;padding:.65rem .3rem;font:inherit;color:#b6d9ff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .footer-actions button[aria-pressed="true"]{color:var(--vapaa)}
+  .wall .header-inner{padding-block:.65rem}
+  @media(max-width:750px){.header-actions{gap:.4rem}.version{display:none}.utility{font-size:.78rem;padding:.4rem .55rem}.header-inner{gap:.5rem}.footer-actions{gap:.6rem}}
 </style>
   <link rel="icon" type="image/png" href="../images/pursotinlogo.png">
 </head>
 
 <body>
-<header><div class="header-inner"><img class="brand-logo" src="../images/pursotinlogo.png" alt="Pursotin"><span>v0.8.1</span></div></header>
+<header>
+  <div class="header-inner">
+    <img class="brand-logo" src="../images/pursotinlogo.png" alt="Pursotin">
+    <div class="header-actions">
+      <span class="version secondary">v0.8.2</span>
+      <button id="lang" class="utility secondary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <span id="lang-label"></span>
+      </button>
+      <button id="wall" class="utility" type="button"></button>
+    </div>
+  </div>
+</header>
 <main><h1 id="title"></h1><p id="subtitle" class="intro"></p>
-<nav class="tools"><button id="wall"></button><button id="lang" class="secondary"></button><a id="mode" class="secondary"></a><button id="alerts" class="secondary"></button></nav>
 <div id="yhteenveto"></div><div id="taulu"></div>
 <details id="history"><summary></summary><div class="facts"></div></details>
-<footer><span id="connection" role="status"></span><span>Pursotin 0.8.1</span></footer>
+<footer>
+  <span id="connection" role="status"></span>
+  <div class="footer-actions secondary">
+    <a id="mode"></a>
+    <button id="alerts" type="button" aria-pressed="false"></button>
+  </div>
+  <span>Pursotin 0.8.2</span>
+</footer>
 </main><script src="static/board.js" defer></script></body></html>
