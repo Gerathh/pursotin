@@ -64,10 +64,12 @@ async function showHistory(details, id="") {
       if (!response.ok) throw Error();
       data=await response.json();
     }
-    const rankings = data.printers.map(r => "#"+r.printer+" · "+r.jobs+" "+tr("työtä","jobs")+" · "+
+    const device = id => lastData[id]?.nimi ? lastData[id].nimi+" (#"+id+")" : "#"+id;
+    const outcome = r => r.result === "valmis" ? tr("Onnistunut","Completed") : labels[r.result]||"—";
+    const rankings = data.printers.map(r => device(r.printer)+" · "+r.jobs+" "+tr("työtä","jobs")+" · "+
       (r.seconds/3600).toFixed(1)+" h · "+tr("valmiit","completed")+" "+r.success+" · "+tr("häiriöt","faults")+" "+r.failed+
       " · "+Math.round(r.seconds/6048)+" %");
-    const recent = data.recent.map(r => clock(r.end,true)+" · #"+r.printer+" · "+(r.file||"—")+" · "+(labels[r.result]||"—")+
+    const recent = data.recent.map(r => clock(r.end,true)+" · "+device(r.printer)+" · "+(r.file||"—")+" · "+outcome(r)+
       (r.picked ? " · "+tr("noutoviive","pickup delay")+" "+Math.round((r.picked-r.end)/60)+" min" : ""));
     box.textContent = rankings.length ? [tr("Tulostusajan mukaan · osuus viikon tunneista","By print time · share of the week"),...rankings,"",tr("Viimeisimmät työt","Recent jobs"),...recent].join("\n") : tr("Ei päättyneitä töitä viimeisen 7 päivän ajalta.","No finished jobs in the past 7 days.");
   } catch { box.textContent = tr("Historiaa ei voitu ladata.","History unavailable."); }
