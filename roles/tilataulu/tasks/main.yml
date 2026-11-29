@@ -1,0 +1,6 @@
+- name: Asentta tilataulun Python-kirjastot
+  ansible.builtin.apt:
+    name:
+      - python3-flask
+      - python3-paho-mqtt
+    state: present
