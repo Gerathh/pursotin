@@ -163,6 +163,12 @@ During the simulation, the dashboard displays the printing progress and remainin
 
 The dashboard should now display four printers with different statuses.
 
+### Confirming collection
+
+When a printer is ready for collection, click **Merkitse noudetuksi** (Mark as collected) on the dashboard. The button is disabled for all other printer states. The Flask API checks the current status before clearing the retained job data and publishing the available state to MQTT.
+
+The printer returns to available on all connected dashboards. Use this feature only after physically collecting the print. The demo has no user authentication and is intended for a trusted network.
+
 ## How it works
 
 The printer simulation scripts publish MQTT messages to the Mosquitto broker. The Python application subscribes to these messages using Paho MQTT.

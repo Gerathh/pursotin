@@ -535,6 +535,44 @@
       .header-inner { flex-wrap: wrap; }
     }
 
+    /* Noutokuittaus */
+    .nouto {
+      width: 100%;
+      margin-top: 1.1rem;
+      padding: .65rem .9rem;
+      border: 1px solid #665838;
+      border-radius: 10px;
+      background: rgba(245, 202, 117, .12);
+      color: var(--valmis);
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .nouto:not(:disabled):hover {
+      background: rgba(245, 202, 117, .24);
+      border-color: var(--valmis);
+    }
+    .nouto:focus-visible {
+      outline: 2px solid var(--valmis);
+      outline-offset: 3px;
+    }
+    .nouto:disabled {
+      background: rgba(145, 168, 196, .05);
+      color: var(--muted);
+      border-color: var(--line);
+      cursor: not-allowed;
+      opacity: .65;
+    }
+    .noutoviesti {
+      font-size: .8rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      margin-top: .5rem;
+    }
+    .noutoviesti:empty { display: none; }
+
   </style>
   <link rel="icon" type="image/png" href="/images/pursotinlogo.png">
 </head>
@@ -620,6 +658,8 @@
     // Säilytetään olemassa olevat tulostinkortit.
     // Näin edistymispalkin animaatio ei katkea päivityksissä.
     const kortit = new Map();
+    let tauluYhteys = false;
+    let mqttYhteys = false;
 
     const PRINTER_ICON = `
       <svg viewBox="0 0 24 24"
@@ -688,8 +728,14 @@
                aria-valuenow="0">
             <div class="taytto"></div>
           </div>
+          <button type="button" class="nouto" disabled>Merkitse noudetuksi</button>
+          <div class="noutoviesti" role="status"></div>
         </div>
       `;
+
+      const painike = k.querySelector(".nouto");
+      painike.setAttribute("aria-label", "Merkitse tulostimen " + numero + " työ noudetuksi");
+      painike.addEventListener("click", () => kuittaaNouto(numero, k));
 
       k.querySelector("h2").textContent =
         "Tulostin " + numero.padStart(2, "0");
@@ -699,12 +745,51 @@
       return k;
     }
 
+    function paivitaNoutopainike(k) {
+      const painike = k.querySelector(".nouto");
+      const odottaa = k.dataset.kuittaus === "kylla";
+      const valmis = k.dataset.tila === "valmis";
+      painike.disabled = !valmis || !tauluYhteys || !mqttYhteys || odottaa;
+      painike.textContent = odottaa ? "Kuitataan..." : "Merkitse noudetuksi";
+      painike.title = !valmis ? "Käytettävissä vasta tulostuksen valmistuttua"
+        : !tauluYhteys || !mqttYhteys ? "Odotetaan yhteyttä palvelimeen" : "";
+    }
+
+    async function kuittaaNouto(numero, k) {
+      if (k.querySelector(".nouto").disabled) return;
+      const viesti = k.querySelector(".noutoviesti");
+      k.dataset.kuittaus = "kylla";
+      viesti.textContent = "";
+      paivitaNoutopainike(k);
+      try {
+        const vastaus = await fetch("/api/tulostin/" + encodeURIComponent(numero) + "/noudettu", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+          signal: AbortSignal.timeout(12000)
+        });
+        const tulos = await vastaus.json();
+        if (!vastaus.ok) throw new Error(tulos.error || "Kuittaus epäonnistui");
+        viesti.textContent = "Nouto kuitattu. Odotetaan tilapäivitystä.";
+      } catch (e) {
+        viesti.textContent = e.message || "Kuittaus epäonnistui";
+      } finally {
+        k.dataset.kuittaus = "";
+        paivitaNoutopainike(k);
+      }
+    }
+
     function paivitaKortti(k, t) {
       const tila = Object.hasOwn(TILAT, t.tila)
         ? t.tila
         : "tuntematon";
 
+      if (k.dataset.tila !== tila) {
+        k.querySelector(".noutoviesti").textContent = "";
+      }
+      k.dataset.tila = tila;
       k.className = "kortti " + tila;
+      paivitaNoutopainike(k);
 
       const merkki = k.querySelector(".merkki");
       const ala = k.querySelector(".alateksti");
@@ -894,16 +979,21 @@
 
         const tilat = await vastaus.json();
 
+        tauluYhteys = true;
+        mqttYhteys = vastaus.headers.get("X-MQTT-Connected") === "1";
         piirra(tilat);
         yhteys(true);
 
         alapalkki.textContent =
           "Päivitetty " +
           new Date().toLocaleTimeString("fi-FI") +
-          " · Yhteys tilatauluun OK";
+          (mqttYhteys ? " · Yhteys tilatauluun OK" : " · MQTT-yhteys poikki");
 
       } catch (e) {
 
+        tauluYhteys = false;
+        mqttYhteys = false;
+        kortit.forEach(paivitaNoutopainike);
         yhteys(false);
 
         alapalkki.textContent =
