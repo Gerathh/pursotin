@@ -368,6 +368,7 @@ Both authors participated in troubleshooting, testing, Tailscale configuration a
 
 Claude was used to assist with the initial structure of the Python and JavaScript code. ChatGPT was used to assist with the HTML dashboard design.
 
+
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html).
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
