@@ -1,7 +1,7 @@
 - name: Install application and backup dependencies
   ansible.builtin.apt:
     policy_rc_d: 101
-    name: [sqlite3, python3-flask, python3-paho-mqtt, python3-waitress, caddy]
+    name: [sqlite3, python3-flask, python3-paho-mqtt, python3-waitress, python3-tk, caddy]
     state: present
 
 - name: Create application directories
@@ -32,6 +32,18 @@
     directory_mode: '0755'
     mode: preserve
   notify: Restart Pursotin
+
+- name: Create desktop application menu directory
+  ansible.builtin.file:
+    path: /usr/local/share/applications
+    state: directory
+    mode: '0755'
+
+- name: Install desktop simulator launcher
+  ansible.builtin.copy:
+    src: pursotin-simulaattori.desktop
+    dest: /usr/local/share/applications/pursotin-simulaattori.desktop
+    mode: '0644'
 
 - name: Install brand image
   ansible.builtin.copy:

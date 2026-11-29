@@ -1,4 +1,4 @@
-# Pursotin 0.8.2
+# Pursotin 0.9.0
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -17,7 +17,7 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.8.2 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.9.0 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -84,6 +84,12 @@ docker compose exec board sed -n 's/^OPERATOR_PASSWORD=//p' /client/credentials
 ### Local classroom demo without a pickup login
 
 On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/local-demo` once, or enable the same persistent setting during installation with `ansible-playbook site.yml -K -e pursotin_local_demo=true`. Open http://localhost:5000 directly or through the documented SSH tunnel. **Merkitse noudetuksi** now confirms pickup without a sign-in prompt. The setting survives restarts and playbook runs. Remove the file with `sudo rm /etc/pursotin/local-demo` to restore the login. This opt-in applies to local pickup requests on port 5000; telemetry still requires its publisher token.
+
+## Debian desktop simulator
+
+After running the playbook, open **Pursotin-simulaattori** from the Debian desktop application menu as the user who installed the board. Choose one of the four demo printers, enter a filename and duration in seconds, and set nozzle temperature, bed temperature, material and remaining grams. Click **Avaa live-taulu**, then **Käynnistä tulostus**. The live board records the simulated job through the normal authenticated MQTT connection. Set the remaining material below 100 g to demonstrate the low-filament warning. **Simuloi häiriö** interrupts the running job. For another simultaneous print, open another simulator window and select a different printer.
+
+The simulator uses printer IDs 901–904. Reserve these IDs for the demo. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
 
 ## Usage
 
@@ -167,6 +173,11 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.9.0 · 2026-11-29
+
+- Added a Debian desktop launcher and graphical MQTT simulator with configurable print jobs, temperatures and filament levels.
+- Added buttons to open the live board, start a job and simulate a fault.
 
 ### 0.8.2 · 2026-11-29
 

@@ -12,7 +12,7 @@ jobs:
         run: |
           docker build -t pursotin-test - <<'EOF'
           FROM debian:13
-          RUN apt-get update && apt-get install -y systemd systemd-sysv ansible python3 sudo curl
+          RUN apt-get update && apt-get install -y systemd systemd-sysv ansible python3 sudo curl xvfb xauth
           CMD ["/sbin/init"]
           EOF
           docker run --detach --privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock --name lab -v "$PWD:/src:ro" -w /src pursotin-test
@@ -25,6 +25,7 @@ jobs:
           docker exec lab sh -c 'set -a; . /etc/pursotin/credentials; python3 tests/smoke.py'
           docker exec lab touch /etc/pursotin/local-demo
           docker exec lab sh -c 'set -a; . /etc/pursotin/credentials; python3 tests/smoke.py --local-demo'
+          docker exec -e PYTHONPATH=/opt/pursotin/tilataulu lab xvfb-run -a python3 tests/desktop_smoke.py
           docker exec lab ./tilataulu/simuloi.sh 1 2 Test.stl
           docker exec lab curl --fail --cacert /var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt https://localhost:8443/api/tilat
           docker exec lab systemctl start pursotin-backup

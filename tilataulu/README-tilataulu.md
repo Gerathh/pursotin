@@ -1,3 +1,3 @@
-# Pursotin 0.8.2
+# Pursotin 0.9.0
 
 See the [installation and simulator guide](../README.md#installation). The playbook starts the board and prepares SQLite automatically. Run the simulator as the user who installed Pursotin.

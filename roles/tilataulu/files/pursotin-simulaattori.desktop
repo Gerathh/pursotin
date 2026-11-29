@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pursotin-simulaattori
+Comment=Simuloi 3D-tulostustyö paikallisella tilataululla
+Exec=/usr/bin/python3 /opt/pursotin/tilataulu/simulaattori.py
+Icon=/opt/pursotin/images/pursotinlogo.png
+Terminal=false
+Categories=Education;

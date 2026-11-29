@@ -12,6 +12,15 @@ export XDG_CONFIG_HOME="${PURSOTIN_CLIENT_CONFIG:-/etc/pursotin/client}"
 MQTT_HOST="${MQTT_HOST:-localhost}"
 pub() { mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1886}" -t "tulostin/$NUM/$1" -m "$2" -r; }
 
+# Optional desktop simulator settings. Command-line callers may omit these.
+if [[ "${PURSOTIN_GUI_JOB:-}" == 1 ]]; then
+  trap 'pub tila hairio; exit 130' TERM INT
+  pub nimi "$PURSOTIN_NAME"
+  pub filamentti "$PURSOTIN_MATERIAL"
+  pub grammat "$PURSOTIN_GRAMS"
+  pub suutin "$PURSOTIN_NOZZLE"
+  pub alusta "$PURSOTIN_BED"
+fi
 pub tiedosto "$TIEDOSTO"
 pub edistyminen 0
 pub jaljella "$KESTO"
