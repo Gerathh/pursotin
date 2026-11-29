@@ -4,8 +4,10 @@ Pursotin is a web-based status board for 3D printers. It shows which printers ar
 
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
-**Authors:** Jere Pellinen and Tommi Karell  
-**License:** [GNU General Public License v3.0](LICENSE)
+**Lead developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
+**Project contributor:** Tommi Karell  
+**License:** [GNU General Public License v3.0](LICENSE)  
+**Project website:** [Explore Pursotin](https://gerathh.github.io/pursotin/)
 
 ![Pursotin status board](images/pursotin.png)
 
@@ -232,7 +234,7 @@ On the second computer, install the MQTT client tools:
 
 ```bash
 sudo apt update
-sudo apt install mosquitto-clients
+sudo apt install git mosquitto-clients
 ```
 
 Clone the repository and enter the dashboard directory:
@@ -328,9 +330,11 @@ tailscale ping 100.x.y.z
 pursotin/
 ├── LICENSE
 ├── README.md
+├── index.html
 ├── site.yml
 ├── images/
-│   └── pursotin.png
+│   ├── pursotin.png
+│   └── pursotinlogo.png
 ├── roles/
 │   ├── mosquitto/
 │   │   ├── defaults/
@@ -349,22 +353,21 @@ pursotin/
 
 ## Authors and contributions
 
-### Jere Pellinen
+### Jere Pellinen — Lead developer
 
-- Ansible playbook and roles
-- Mosquitto configuration
-- Infrastructure automation
-- Original HTML and JavaScript implementation
-- Dashboard appearance
+- Overall technical direction, architecture and primary implementation
+- Ansible playbook and roles, Mosquitto configuration and infrastructure automation
+- Original HTML and JavaScript implementation, dashboard design and project website
+- Integration, troubleshooting and technical guidance throughout the project
 
-### Tommi Karell
+Jere estimates that he carried out approximately 90% of the overall project work.
 
-- Python backend
-- MQTT message handling
-- Printer simulation scripts
-- Further development of JavaScript functionality
+### Tommi Karell — Project contributor
 
-Both authors participated in troubleshooting, testing, Tailscale configuration and integration of the different project components.
+- Contributions to the Python backend, MQTT message handling and printer simulation scripts
+- Contributions to JavaScript development and joint testing and troubleshooting
+
+Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Sources and tools
 
