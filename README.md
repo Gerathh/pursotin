@@ -17,7 +17,9 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**Katso esimerkki** opens four fictional printers and a separate reproducible week of sample history. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
+**[Open the 0.8 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+
+**Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
 ## Installation
 

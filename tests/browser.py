@@ -21,3 +21,10 @@ with webdriver.Chrome(options=options) as browser:
     browser.find_element(By.ID,"wall").click()
     browser.find_element(By.ID,"mode").click()
     wait.until(lambda d: d.find_element(By.ID,"title").text == "3D printer board" and "demo" not in d.current_url)
+
+    browser.get("http://localhost:8080/tilataulu/?preview")
+    wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,".kortti")) == 4)
+    browser.find_element(By.CSS_SELECTOR,".kortti details summary").click()
+    wait.until(lambda d: "Anturikotelo.stl" in d.find_element(By.CSS_SELECTOR,".kortti").text and
+               "Kotelo.stl" in d.find_element(By.CSS_SELECTOR,".kortti details").text)
+    assert browser.execute_script("return document.documentElement.scrollWidth <= innerWidth")

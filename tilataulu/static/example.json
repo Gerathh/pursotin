@@ -1,0 +1,469 @@
+{
+  "printers": {
+    "1": {
+      "nimi": "Säde",
+      "malli": "Kide M2",
+      "filamentti": "PLA",
+      "grammat": 340,
+      "tila": "tulostaa",
+      "seen": 1795950000,
+      "tiedosto": "Anturikotelo.stl",
+      "edistyminen": "62",
+      "jaljella": "480",
+      "omistaja": "Opiskelija 04",
+      "suutin": "215",
+      "alusta": "60",
+      "eta_updated": 1795950000
+    },
+    "2": {
+      "nimi": "Havu",
+      "malli": "Pihka Mini",
+      "filamentti": "PETG",
+      "grammat": 65,
+      "tila": "vapaa",
+      "seen": 1795950000,
+      "suutin": "24",
+      "alusta": "23"
+    },
+    "3": {
+      "nimi": "Loimu",
+      "malli": "Kajo Duo",
+      "filamentti": "ASA",
+      "grammat": 480,
+      "tila": "valmis",
+      "seen": 1795950000,
+      "tiedosto": "Sovitin.stl",
+      "omistaja": "Opiskelija 02"
+    },
+    "4": {
+      "nimi": "Usva",
+      "malli": "Sumu Core",
+      "filamentti": "PLA",
+      "grammat": 180,
+      "tila": "hairio",
+      "seen": 1795950000,
+      "tiedosto": "Nuppi.stl"
+    }
+  },
+  "history": {
+    "": {
+      "recent": [
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795943520,
+          "end": 1795946400,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795938660,
+          "end": 1795942800,
+          "result": "valmis",
+          "picked": 1795943700
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795933800,
+          "end": 1795939200,
+          "result": "valmis",
+          "picked": 1795940100
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795856640,
+          "end": 1795860000,
+          "result": "valmis",
+          "picked": 1795860900
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795851780,
+          "end": 1795856400,
+          "result": "valmis",
+          "picked": 1795857300
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795842060,
+          "end": 1795849200,
+          "result": "valmis",
+          "picked": 1795850100
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795769760,
+          "end": 1795773600,
+          "result": "valmis",
+          "picked": 1795774500
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795760040,
+          "end": 1795766400,
+          "result": "valmis",
+          "picked": 1795767300
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795755180,
+          "end": 1795762800,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795678020,
+          "end": 1795683600,
+          "result": "valmis",
+          "picked": 1795684500
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795673160,
+          "end": 1795680000,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795668300,
+          "end": 1795676400,
+          "result": "valmis",
+          "picked": 1795677300
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795596000,
+          "end": 1795600800,
+          "result": "valmis",
+          "picked": 1795601700
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795591140,
+          "end": 1795597200,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795586280,
+          "end": 1795593600,
+          "result": "valmis",
+          "picked": 1795594500
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795509120,
+          "end": 1795514400,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795504260,
+          "end": 1795510800,
+          "result": "valmis",
+          "picked": 1795511700
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795494540,
+          "end": 1795503600,
+          "result": "valmis",
+          "picked": 1795504500
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795422240,
+          "end": 1795428000,
+          "result": "valmis",
+          "picked": 1795428900
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795412520,
+          "end": 1795420800,
+          "result": "valmis",
+          "picked": 1795421700
+        }
+      ],
+      "printers": [
+        {
+          "printer": "4",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 41460
+        },
+        {
+          "printer": "3",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 34200
+        },
+        {
+          "printer": "2",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 26940
+        },
+        {
+          "printer": "1",
+          "jobs": 6,
+          "success": 4,
+          "failed": 2,
+          "seconds": 25920
+        }
+      ],
+      "end": 1795950000
+    },
+    "1": {
+      "recent": [
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795943520,
+          "end": 1795946400,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795856640,
+          "end": 1795860000,
+          "result": "valmis",
+          "picked": 1795860900
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795769760,
+          "end": 1795773600,
+          "result": "valmis",
+          "picked": 1795774500
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795596000,
+          "end": 1795600800,
+          "result": "valmis",
+          "picked": 1795601700
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795509120,
+          "end": 1795514400,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "1",
+          "file": "Kotelo.stl",
+          "start": 1795422240,
+          "end": 1795428000,
+          "result": "valmis",
+          "picked": 1795428900
+        }
+      ],
+      "printers": [
+        {
+          "printer": "1",
+          "jobs": 6,
+          "success": 4,
+          "failed": 2,
+          "seconds": 25920
+        }
+      ],
+      "end": 1795950000
+    },
+    "2": {
+      "recent": [
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795938660,
+          "end": 1795942800,
+          "result": "valmis",
+          "picked": 1795943700
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795851780,
+          "end": 1795856400,
+          "result": "valmis",
+          "picked": 1795857300
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795678020,
+          "end": 1795683600,
+          "result": "valmis",
+          "picked": 1795684500
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795591140,
+          "end": 1795597200,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "2",
+          "file": "Pidike.stl",
+          "start": 1795504260,
+          "end": 1795510800,
+          "result": "valmis",
+          "picked": 1795511700
+        }
+      ],
+      "printers": [
+        {
+          "printer": "2",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 26940
+        }
+      ],
+      "end": 1795950000
+    },
+    "3": {
+      "recent": [
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795933800,
+          "end": 1795939200,
+          "result": "valmis",
+          "picked": 1795940100
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795760040,
+          "end": 1795766400,
+          "result": "valmis",
+          "picked": 1795767300
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795673160,
+          "end": 1795680000,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795586280,
+          "end": 1795593600,
+          "result": "valmis",
+          "picked": 1795594500
+        },
+        {
+          "printer": "3",
+          "file": "Sovitin.stl",
+          "start": 1795412520,
+          "end": 1795420800,
+          "result": "valmis",
+          "picked": 1795421700
+        }
+      ],
+      "printers": [
+        {
+          "printer": "3",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 34200
+        }
+      ],
+      "end": 1795950000
+    },
+    "4": {
+      "recent": [
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795842060,
+          "end": 1795849200,
+          "result": "valmis",
+          "picked": 1795850100
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795755180,
+          "end": 1795762800,
+          "result": "hairio",
+          "picked": null
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795668300,
+          "end": 1795676400,
+          "result": "valmis",
+          "picked": 1795677300
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795494540,
+          "end": 1795503600,
+          "result": "valmis",
+          "picked": 1795504500
+        },
+        {
+          "printer": "4",
+          "file": "Nuppi.stl",
+          "start": 1795407660,
+          "end": 1795417200,
+          "result": "valmis",
+          "picked": 1795418100
+        }
+      ],
+      "printers": [
+        {
+          "printer": "4",
+          "jobs": 5,
+          "success": 4,
+          "failed": 1,
+          "seconds": 41460
+        }
+      ],
+      "end": 1795950000
+    }
+  }
+}

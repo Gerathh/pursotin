@@ -20,6 +20,9 @@ class HistoryTests(unittest.TestCase):
         history.initialize()
         self.assertEqual(rows, history.report(True))
         self.assertEqual(len(history.demo()), 4)
+        self.assertEqual(sum(r["jobs"] for r in rows["printers"]), 21)
+        self.assertEqual(history.demo()["2"]["grammat"], 65)
+        self.assertEqual(history.demo()["1"]["omistaja"], "Opiskelija 04")
         self.assertEqual(history.report()["recent"], [])
 
     def test_repeated_status_and_pickup(self):

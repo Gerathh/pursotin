@@ -34,9 +34,16 @@ def initialize(now=None):
         CREATE TABLE IF NOT EXISTS inventory(
             printer TEXT PRIMARY KEY, name TEXT, model TEXT, material TEXT,
             grams INTEGER, state TEXT);
+        CREATE TABLE IF NOT EXISTS example_fields(printer TEXT,field TEXT,value TEXT,PRIMARY KEY(printer,field));
         CREATE TABLE IF NOT EXISTS profiles(printer TEXT PRIMARY KEY, nimi TEXT, malli TEXT);
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value INTEGER);
         """)
+        db.executemany("INSERT OR IGNORE INTO example_fields VALUES(?,?,?)", [
+            ("1","tiedosto","Anturikotelo.stl"), ("1","edistyminen","62"), ("1","jaljella","480"),
+            ("1","omistaja","Opiskelija 04"), ("1","suutin","215"), ("1","alusta","60"),
+            ("2","suutin","24"), ("2","alusta","23"), ("3","tiedosto","Sovitin.stl"),
+            ("3","omistaja","Opiskelija 02"), ("4","tiedosto","Nuppi.stl")
+        ])
         if db.execute("SELECT 1 FROM meta WHERE key='example_epoch'").fetchone():
             return
         db.execute("INSERT INTO meta VALUES ('example_epoch',?)", (now,))
@@ -68,11 +75,16 @@ def record(printer, state, filename, now):
 
 def demo():
     with connection() as db:
-        return {r["printer"]: dict(nimi=r["name"], malli=r["model"], filamentti=r["material"],
-                    grammat=r["grams"], tila=r["state"], **({
-                        "tiedosto":"Anturikotelo.stl", "edistyminen":62,"jaljella":480,
-                        "omistaja":"Opiskelija 04","suutin":215,"alusta":60
-                    } if r["state"]=="tulostaa" else {})) for r in db.execute("SELECT * FROM inventory")}
+        epoch = db.execute("SELECT value FROM meta WHERE key='example_epoch'").fetchone()[0]
+        printers = {r["printer"]: dict(nimi=r["name"], malli=r["model"], filamentti=r["material"],
+                    grammat=r["grams"], tila=r["state"], seen=epoch)
+                    for r in db.execute("SELECT * FROM inventory")}
+        for row in db.execute("SELECT * FROM example_fields"):
+            printers[row["printer"]][row["field"]] = row["value"]
+        for printer in printers.values():
+            if "jaljella" in printer:
+                printer["eta_updated"] = epoch
+        return printers
 
 def report(sample=False, printer=None):
     with connection() as db:

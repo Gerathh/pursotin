@@ -44,6 +44,9 @@ jobs:
         run: |
           python3 -m venv /tmp/browser-test
           /tmp/browser-test/bin/pip -q install selenium
+          python3 tests/export_example.py
+          git diff --exit-code -- tilataulu/static/example.json
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/example-http.log 2>&1 &
           /tmp/browser-test/bin/python tests/browser.py
       - if: failure()
         run: docker compose logs

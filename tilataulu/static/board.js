@@ -1,5 +1,11 @@
 const $ = s => document.querySelector(s);
-const sample = new URLSearchParams(location.search).has("demo");
+const params = new URLSearchParams(location.search);
+const preview = params.has("preview");
+const sample = preview || params.has("demo");
+const fixture = preview ? fetch("static/example.json").then(response => {
+  if (!response.ok) throw Error();
+  return response.json();
+}) : null;
 const en = localStorage.getItem("lang") === "en";
 const tr = (fi, eng) => en ? eng : fi;
 const locale = en ? "en-GB" : "fi-FI";
@@ -31,7 +37,8 @@ document.addEventListener("fullscreenchange", () => wall(Boolean(document.fullsc
 $("#lang").textContent = en ? "Suomi" : "English";
 $("#lang").onclick = () => { localStorage.setItem("lang", en ? "fi" : "en"); location.reload(); };
 $("#mode").textContent = sample ? tr("Avaa live-taulu","Open live board") : tr("Katso esimerkki","Explore example");
-$("#mode").href = sample ? "/" : "/?demo";
+$("#mode").href = preview ? "../" : sample ? "/" : "/?demo";
+if (preview) $("#mode").textContent = tr("Projektin sivulle","Project website");
 $("#title").textContent = tr("3D-tulostimien tilataulu","3D printer board");
 $("#subtitle").textContent = sample ? tr("Esimerkkilaboratorio · Kuvitteellinen tilanne ja historia","Example lab · Fictional snapshot and history") : tr("Tulostuslaboratorion tilanne","Print laboratory status");
 $("#alerts").hidden = sample || !("Notification" in window) || !window.isSecureContext;
@@ -49,9 +56,14 @@ async function showHistory(details, id="") {
   const box = details.querySelector(".facts:last-child");
   try {
     const params = new URLSearchParams({demo:sample?"1":"0",printer:id});
-    const response = await fetch("/api/history?"+params);
-    if (!response.ok) throw Error();
-    const data = await response.json();
+    let data;
+    if (preview) {
+      data=(await fixture).history[id];
+    } else {
+      const response = await fetch("/api/history?"+params);
+      if (!response.ok) throw Error();
+      data=await response.json();
+    }
     const rankings = data.printers.map(r => "#"+r.printer+" · "+r.jobs+" "+tr("työtä","jobs")+" · "+
       (r.seconds/3600).toFixed(1)+" h · "+tr("valmiit","completed")+" "+r.success+" · "+tr("häiriöt","faults")+" "+r.failed+
       " · "+Math.round(r.seconds/6048)+" %");
@@ -139,10 +151,14 @@ function render(data) {
 let lastData={};
 async function poll() {
   try {
-    const res=await fetch(sample?"/api/demo":"/api/tilat",{cache:"no-store",signal:AbortSignal.timeout(5000)});
-    if (!res.ok) throw Error();
-    lastData=await res.json();
-    connected=!sample && res.headers.get("X-MQTT-Connected")==="1";
+    if (preview) {
+      lastData=(await fixture).printers;
+    } else {
+      const res=await fetch(sample?"/api/demo":"/api/tilat",{cache:"no-store",signal:AbortSignal.timeout(5000)});
+      if (!res.ok) throw Error();
+      lastData=await res.json();
+      connected=!sample && res.headers.get("X-MQTT-Connected")==="1";
+    }
     $("#connection").textContent=sample?tr("Esimerkkitiedot","Example data"):connected?(Object.keys(lastData).length?tr("Yhdistetty","Connected"):tr("Odotetaan ensimmäistä tulostinta","Waiting for first printer")):tr("MQTT-yhteys poikki","MQTT disconnected");
   } catch {connected=false;$("#connection").textContent=tr("Palvelimeen ei saada yhteyttä","Server unreachable");}
   render(lastData);
