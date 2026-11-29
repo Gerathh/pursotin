@@ -1,0 +1,33 @@
+- name: Install Pursotin remote desktop controller on Debian
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Install desktop and SSH dependencies
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 86400
+        name: [python3-tk, openssh-client]
+    - name: Create client directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop: [/opt/pursotin-client, /usr/local/share/applications]
+    - name: Install the controller
+      ansible.builtin.copy:
+        src: "tilataulu/{{ item }}"
+        dest: "/opt/pursotin-client/{{ item }}"
+        mode: '0644'
+      loop: [simulaattori.py, simulator_worker.py]
+    - name: Install remote desktop launcher
+      ansible.builtin.copy:
+        dest: /usr/local/share/applications/pursotin-etasimulaattori.desktop
+        mode: '0644'
+        content: |
+          [Desktop Entry]
+          Type=Application
+          Name=Pursotin-simulaattori (etä)
+          Exec=/usr/bin/python3 /opt/pursotin-client/simulaattori.py --remote
+          Terminal=false
+          Categories=Education;

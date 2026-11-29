@@ -1,5 +1,7 @@
 """Run under Xvfb against the installed Debian MQTT stack."""
 import json
+import sys
+from unittest.mock import patch
 import time
 import tkinter as tk
 from urllib.request import urlopen
@@ -22,6 +24,15 @@ def printer():
     with urlopen("http://localhost:5000/api/tilat", timeout=3) as response:
         return json.load(response).get("901", {})
 
+if "--ssh" in sys.argv:
+    ui.remote_toggle.invoke()
+    ui.target.set("root@localhost")
+    with patch("webbrowser.open") as opener:
+        ui.open_board()
+        until(lambda: opener.called)
+        with urlopen(opener.call_args.args[0]+"api/demo", timeout=5) as response:
+            assert len(json.load(response)) == 4
+
 ui.values["seconds"].set("0")
 ui.start_button.invoke()
 assert ui.process is None
@@ -38,4 +49,4 @@ ui.start_button.invoke()
 until(lambda: printer().get("tila") == "tulostaa")
 ui.stop_button.invoke()
 until(lambda: ui.process is None and printer().get("tila") == "hairio")
-root.destroy()
+ui.close()

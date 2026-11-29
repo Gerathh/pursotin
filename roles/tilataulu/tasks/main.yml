@@ -1,7 +1,7 @@
 - name: Install application and backup dependencies
   ansible.builtin.apt:
     policy_rc_d: 101
-    name: [sqlite3, python3-flask, python3-paho-mqtt, python3-waitress, python3-tk, caddy]
+    name: [sqlite3, python3-flask, python3-paho-mqtt, python3-waitress, python3-tk, openssh-client, caddy]
     state: present
 
 - name: Create application directories

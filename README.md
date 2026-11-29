@@ -1,4 +1,4 @@
-# Pursotin 0.9.0
+# Pursotin 0.9.1
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -17,7 +17,7 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.9.0 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.9.1 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -90,6 +90,14 @@ On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/loca
 After running the playbook, open **Pursotin-simulaattori** from the Debian desktop application menu as the user who installed the board. Choose one of the four demo printers, enter a filename and duration in seconds, and set nozzle temperature, bed temperature, material and remaining grams. Click **Avaa live-taulu**, then **Käynnistä tulostus**. The live board records the simulated job through the normal authenticated MQTT connection. Set the remaining material below 100 g to demonstrate the low-filament warning. **Simuloi häiriö** interrupts the running job. For another simultaneous print, open another simulator window and select a different printer.
 
 The simulator uses printer IDs 901–904. Reserve these IDs for the demo. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
+
+### Run the controls from another Debian computer over Tailscale
+
+On the server, run the main playbook and enable Tailscale on both computers. The existing SSH account must be reachable over the tailnet and able to run the installed simulator as the publisher user. Use a verified host key and a working SSH key/agent or Tailscale SSH login. Test once on the controller with `ssh USER@TAILSCALE-NAME true`, then `ssh -o BatchMode=yes USER@TAILSCALE-NAME true`. If the latter asks for setup or fails, finish SSH authentication before using the GUI.
+
+On the second Debian desktop, install Git and Ansible, clone this repository and run `ansible-playbook simulator-client.yml -K`. This installs the desktop controller and SSH client without provisioning a second server. Open **Pursotin-simulaattori**, select **Etäyhteys Tailscalella** and enter the server address (for example `jere@lab-debian`). On the server's own desktop, leave the checkbox clear to run locally.
+
+Both modes offer the same filenames, durations, temperatures, materials, progress, completion and fault controls. In remote mode only job settings cross SSH; the server publishes to its own broker using its existing publisher credentials. **Avaa live-taulu** opens the server board in the controller's browser through a private SSH tunnel. Keep the GUI open while viewing it. The tunnel prefers local port 5000; if occupied, it selects a free port and pickup uses the normal operator login there. Local classroom pickup without a prompt is available on port 5000 when explicitly enabled on the server. The public Pages preview is read-only.
 
 ## Usage
 
@@ -173,6 +181,13 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.9.1 · 2026-11-29
+
+- Added a local/Tailscale selector and SSH destination to the Debian desktop simulator.
+- Added a client-only Ansible install, authenticated remote job control, and an SSH tunnel for viewing the remote board in the controller's browser.
+- Moved job execution into a shared worker so local and remote jobs use the same controls and per-printer lock. Closing the control stream interrupts a running simulation.
+- Added end-to-end tests for GUI start, telemetry, completion, fault injection and opening the board through an SSH tunnel.
 
 ### 0.9.0 · 2026-11-29
 
