@@ -1,52 +1,373 @@
 # Pursotin
 
-Pursottimesta näkee yhdellä silmäyksellä, mikä 3D-tulostin on vapaa, mikä tulostaa ja mistä voi hakea valmiin työn.
+Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
-Tää on meidän miniprojekti Haaga-Helian Palvelinten hallinta -kurssille. Demossa simuloidaan neljää tulostinta. Jokaisella on oma tilavalo ja teksti: vapaa, tulostaa, valmis noudettavaksi tai häiriö.
+The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
+**Authors:** Jere Pellinen and Tommi Karell  
+**License:** GNU General Public License v3.0
 
-# Tilataulun käyttö
+![Pursotin status board](images/pursotin.png)
 
-Pieni status board 3D-tulostimille. Tilat: vapaa, tulostaa, hairio, valmis.
+## Features
 
-Mosquitto (MQTT) välittää viestit, Python (paho + flask) kuuntelee ja jakaa tilan
-selaimelle, JavaScript päivittää sivun sekunnin välein.
+- Real-time status monitoring of multiple 3D printers
+- Printing progress in percentages
+- Estimated remaining printing time
+- Display of the current file name
+- Automatic dashboard updates every second
+- Printer simulation without physical 3D printers
+- Remote communication through Tailscale
+- Automated installation and configuration with Ansible
 
-## Tarvittavat paketit
-    sudo apt install python3-flask python3-paho-mqtt mosquitto-clients
+## Technologies
 
-## Käynnistys
-    MQTT_HOST=localhost python3 tilataulu.py
-Taulu: http://localhost:5000
+| Technology | Purpose |
+|---|---|
+| Debian 13 | Operating system |
+| Ansible | Automated installation and configuration |
+| Eclipse Mosquitto | MQTT message broker |
+| Python | Application backend |
+| Paho MQTT | Receiving MQTT messages |
+| Flask | Web server and API |
+| HTML and CSS | Dashboard structure and appearance |
+| JavaScript | Automatic dashboard updates |
+| Bash | Printer status and printing simulation |
+| Tailscale | Remote communication between computers |
+| Git and GitHub | Version control |
 
-## Tilan vaihto ja simulointi
-    MQTT_HOST=100.x.y.z ./tila.sh 2 hairio
-    MQTT_HOST=100.x.y.z ./simuloi.sh 1 20 Anturikotelo.stl
+## Requirements
 
-## Miten demo toimii?
+- Debian 13
+- Internet connection
+- User account with sudo privileges
+- Git and Ansible
+- Web browser
+- Tailscale (optional, required for the remote demonstration)
 
-Parityössä toinen lähettää omalta virtuaaliselta Debianiltaan tulostimen tilapäivityksen. Esimerkiksi viesti `valmis` aiheeseen `tulostimet/02/tila` tarkoittaa, että kakkostulostimen työ on valmis noudettavaksi.
+## Installation
 
-Mosquitto välittää viestin Python-sovellukselle, joka vastaanottaa sen Paholla. Flask tarjoaa tilatiedot selaimelle, ja JavaScript päivittää tulostimen kortin. Etädemossa Debian-koneet yhdistetään Tailscalella.
+### 1. Install Git and Ansible
 
-## Tekijät ja työnjako
+```bash
+sudo apt update
+sudo apt install git ansible
+```
 
-- **Jere Pellinen ja Tommi Karell** Tommi teki python-koodit sekä 3d-tulostin simuloinnit sekä muokkasi javascriptiä tilataulusivulla. Jere teki ansiblen roolit sekä asetustedostot, ja loi alkuperäisen javascript ja hjtml sivun. Debuggaus Tailscalessa tehtiin yhdessä, ja debuggaus yleensäkin.
+### 2. Clone the repository
 
-## Vaatimukset
+```bash
+git clone https://github.com/Gerathh/pursotin.git
+cd pursotin
+```
 
-- Debian 13, Git, Ansible ja käyttäjä, jolla on sudo-oikeudet.
-- Selain tilataulun katseluun.
-- Kahden koneen etädemoon lisäksi Tailscale molemmille koneille.
+### 3. Run the Ansible playbook
 
-## Käyttöönotto
+```bash
+ansible-playbook site.yml
+```
 
-## Lähteet 
-Tailscale.com
-Mosquitto.com
-Python ja javascript-koodin perusrakenteen luomisessa käytetty apuna CLoude -tekoälyä.
-Html sivun ulkoasu ChatGPT -tekoälyllä
+If sudo requires a password:
 
-## Lisenssi
+```bash
+ansible-playbook site.yml -K
+```
 
-Pursotin on lisensoitu [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) -lisenssillä.
+Ansible installs and configures:
+
+- Mosquitto MQTT broker
+- Mosquitto client tools
+- Flask
+- Paho MQTT
+- MQTT listener configuration
+- Mosquitto system service
+
+The MQTT broker uses TCP port `1886` and listens on localhost.
+
+### 4. Start the dashboard
+
+```bash
+cd tilataulu
+MQTT_HOST=127.0.0.1 MQTT_PORT=1886 python3 tilataulu.py
+```
+
+Open the dashboard in your browser:
+
+http://localhost:5000
+
+Keep the Python application running and open another terminal for sending printer status updates.
+
+## Usage
+
+Run the following commands from the `tilataulu` directory.
+
+### Changing printer status
+
+The `tila.sh` script is used to manually change the status of a printer.
+
+```bash
+MQTT_PORT=1886 ./tila.sh 1 vapaa
+```
+
+Available status values:
+
+| Value | Description |
+|---|---|
+| `vapaa` | Available |
+| `tulostaa` | Printing |
+| `valmis` | Ready for collection |
+| `hairio` | Error |
+
+For example, to report an error on printer 2:
+
+```bash
+MQTT_PORT=1886 ./tila.sh 2 hairio
+```
+
+To mark printer 2 as available again:
+
+```bash
+MQTT_PORT=1886 ./tila.sh 2 vapaa
+```
+
+### Simulating a print job
+
+The `simuloi.sh` script simulates a complete printing process.
+
+```bash
+MQTT_PORT=1886 ./simuloi.sh 1 20 Anturikotelo.stl
+```
+
+The arguments are:
+
+- `1` - Printer number
+- `20` - Printing duration in seconds
+- `Anturikotelo.stl` - File name
+
+During the simulation, the dashboard displays the printing progress and remaining time. Once the simulation finishes, the printer status changes to ready for collection.
+
+### Testing multiple printers
+
+```bash
+MQTT_PORT=1886 ./tila.sh 1 vapaa
+MQTT_PORT=1886 ./tila.sh 2 hairio
+MQTT_PORT=1886 ./tila.sh 3 valmis
+MQTT_PORT=1886 ./simuloi.sh 4 30 TestModel.stl
+```
+
+The dashboard should now display four printers with different statuses.
+
+## How it works
+
+The printer simulation scripts publish MQTT messages to the Mosquitto broker. The Python application subscribes to these messages using Paho MQTT.
+
+Flask provides the printer status information through an API, and JavaScript fetches the latest information every second to update the dashboard.
+
+```text
+Printer simulation
+        |
+        v
+Mosquitto MQTT broker
+        |
+        v
+Python / Paho MQTT
+        |
+        v
+Flask API
+        |
+        v
+HTML / JavaScript dashboard
+```
+
+MQTT topics follow this structure:
+
+```text
+tulostin/<printer-number>/<field>
+```
+
+For example:
+
+```text
+tulostin/1/tila
+tulostin/1/tiedosto
+tulostin/1/edistyminen
+tulostin/1/jaljella
+```
+
+MQTT retained messages allow the dashboard to receive the latest stored printer information when it starts.
+
+## Remote demonstration with Tailscale
+
+The dashboard and printer simulation can run on separate computers.
+
+Install Tailscale on both Debian machines by following the official installation instructions:
+
+https://tailscale.com/download/linux
+
+Make sure both computers can communicate through Tailscale.
+
+On the computer running Mosquitto:
+
+```bash
+tailscale ip -4
+```
+
+Since Mosquitto listens on localhost, use Tailscale Serve to forward the MQTT port within the tailnet:
+
+```bash
+sudo tailscale serve --bg --tcp=1886 tcp://127.0.0.1:1886
+```
+
+Check the configuration:
+
+```bash
+tailscale serve status
+```
+
+On the second computer, install the MQTT client tools:
+
+```bash
+sudo apt install mosquitto-clients
+```
+
+Clone the repository and enter the dashboard directory:
+
+```bash
+git clone https://github.com/Gerathh/pursotin.git
+cd pursotin/tilataulu
+```
+
+Send a printer status update:
+
+```bash
+MQTT_HOST=100.x.y.z MQTT_PORT=1886 ./tila.sh 2 hairio
+```
+
+Or simulate a print job:
+
+```bash
+MQTT_HOST=100.x.y.z MQTT_PORT=1886 ./simuloi.sh 3 30 TestModel.stl
+```
+
+Replace `100.x.y.z` with the actual Tailscale IP address of the computer running Mosquitto.
+
+The dashboard should now receive printer updates from the remote computer.
+
+This configuration is intended for demonstration purposes in a trusted network, not for public internet access.
+
+## Infrastructure as Code
+
+Ansible is used to automate the installation and configuration of the project dependencies and the MQTT broker.
+
+The configuration is stored in the GitHub repository, which acts as the single source of truth for the managed configuration.
+
+The Ansible roles are designed to be idempotent. Running the playbook again should not make unnecessary changes if the system is already in the desired state.
+
+To verify idempotency, run the playbook twice:
+
+```bash
+ansible-playbook site.yml
+ansible-playbook site.yml
+```
+
+The expected result of the second run is:
+
+```text
+changed=0
+unreachable=0
+failed=0
+```
+
+The Bash scripts are used for printer simulation, not for infrastructure configuration.
+
+## Troubleshooting
+
+### Check if Mosquitto is running
+
+```bash
+systemctl status mosquitto
+```
+
+### Check if Mosquitto is listening on port 1886
+
+```bash
+ss -ltn | grep 1886
+```
+
+### Monitor incoming MQTT messages
+
+```bash
+mosquitto_sub -h 127.0.0.1 -p 1886 -t 'tulostin/#' -v
+```
+
+Press `Ctrl+C` to stop monitoring.
+
+### Check the Flask API
+
+Open the following address in your browser:
+
+http://localhost:5000/api/tilat
+
+This displays the current printer data in JSON format.
+
+### Check the Tailscale connection
+
+```bash
+tailscale status
+tailscale ping 100.x.y.z
+```
+
+## Project structure
+
+```text
+pursotin/
+├── README.md
+├── site.yml
+├── roles/
+│   ├── mosquitto/
+│   │   ├── defaults/
+│   │   ├── handlers/
+│   │   ├── tasks/
+│   │   └── templates/
+│   └── tilataulu/
+│       └── tasks/
+└── tilataulu/
+    ├── index.html
+    ├── tilataulu.py
+    ├── tila.sh
+    ├── simuloi.sh
+    └── README-tilataulu.md
+```
+
+## Authors and division of work
+
+### Jere Pellinen
+
+- Ansible playbook and roles
+- Mosquitto configuration
+- Infrastructure automation
+- Original HTML and JavaScript implementation
+- Dashboard appearance
+
+### Tommi Karell
+
+- Python backend
+- MQTT message handling
+- Printer simulation scripts
+- Further development of JavaScript functionality
+
+Both authors participated in troubleshooting, testing, Tailscale configuration and integration of the different project components.
+
+## Sources and tools
+
+- [Ansible documentation](https://docs.ansible.com/)
+- [Eclipse Mosquitto](https://mosquitto.org/)
+- [Tailscale documentation](https://tailscale.com/docs/)
+- [Flask documentation](https://flask.palletsprojects.com/)
+- [Eclipse Paho MQTT](https://eclipse.dev/paho/)
+
+Claude was used to assist with the initial structure of the Python and JavaScript code. ChatGPT was used to assist with the HTML dashboard design.
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html).
