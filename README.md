@@ -353,7 +353,7 @@ pursotin/
 
 ## Authors and contributions
 
-### Jere Pellinen — Lead developer
+### Jere Pellinen - Developer
 
 - Overall technical direction, architecture and primary implementation
 - Ansible playbook and roles, Mosquitto configuration and infrastructure automation
@@ -362,7 +362,7 @@ pursotin/
 
 Jere estimates that he carried out approximately 90% of the overall project work.
 
-### Tommi Karell — Project contributor
+### Tommi Karell - Co-developer
 
 - Contributions to the Python backend, MQTT message handling and printer simulation scripts
 - Contributions to JavaScript development and joint testing and troubleshooting
@@ -376,6 +376,7 @@ Tommi worked on these components with technical guidance from Jere. Both partici
 - [Tailscale documentation](https://tailscale.com/docs/)
 - [Flask documentation](https://flask.palletsprojects.com/)
 - [Eclipse Paho MQTT](https://eclipse.dev/paho/)
+- [Tero Karvinen – Server Management (Palvelinten hallinta)](https://terokarvinen.com/palvelinten-hallinta/)
 
 Claude was used to assist with the initial structure of the Python and JavaScript code. ChatGPT was used to assist with the HTML dashboard design.
 
