@@ -15,4 +15,4 @@ with tempfile.TemporaryDirectory() as folder:
     printers = history.demo()
     result = dict(printers=printers, history={key:history.report(True,key) for key in ["", *printers]})
     target = root/"tilataulu/static/example.json"
-    target.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    target.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
