@@ -5,16 +5,16 @@ Pursotin is a web-based status board for 3D printers. It shows which printers ar
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
 **Authors:** Jere Pellinen and Tommi Karell  
-**License:** GNU General Public License v3.0
+**License:** [GNU General Public License v3.0](LICENSE)
 
 ![Pursotin status board](images/pursotin.png)
 
 ## Features
 
-- Real-time status monitoring of multiple 3D printers
-- Printing progress in percentages
+- Near real-time status monitoring of multiple 3D printers
+- Printing progress as a percentage
 - Estimated remaining printing time
-- Display of the current file name
+- Current print job filename
 - Automatic dashboard updates every second
 - Printer simulation without physical 3D printers
 - Remote communication through Tailscale
@@ -94,6 +94,10 @@ python3 tilataulu.py
 Open the dashboard in your browser:
 
 http://localhost:5000
+
+If you are accessing the dashboard from another computer,
+replace `localhost` with the IP address of the Debian machine
+running the dashboard.
 
 Keep the Python application running and open another terminal for sending printer status updates.
 
@@ -227,6 +231,7 @@ tailscale serve status
 On the second computer, install the MQTT client tools:
 
 ```bash
+sudo apt update
 sudo apt install mosquitto-clients
 ```
 
@@ -240,13 +245,13 @@ cd pursotin/tilataulu
 Send a printer status update:
 
 ```bash
-MQTT_HOST=100.x.y.z MQTT_PORT=1886 ./tila.sh 2 hairio
+MQTT_HOST=100.x.y.z ./tila.sh 2 hairio
 ```
 
 Or simulate a print job:
 
 ```bash
-MQTT_HOST=100.x.y.z MQTT_PORT=1886 ./simuloi.sh 3 30 TestModel.stl
+MQTT_HOST=100.x.y.z ./simuloi.sh 3 30 TestModel.stl
 ```
 
 Replace `100.x.y.z` with the actual Tailscale IP address of the computer running Mosquitto.
@@ -321,8 +326,11 @@ tailscale ping 100.x.y.z
 
 ```text
 pursotin/
+├── LICENSE
 ├── README.md
 ├── site.yml
+├── images/
+│   └── pursotin.png
 ├── roles/
 │   ├── mosquitto/
 │   │   ├── defaults/
@@ -339,7 +347,7 @@ pursotin/
     └── README-tilataulu.md
 ```
 
-## Authors and division of work
+## Authors and contributions
 
 ### Jere Pellinen
 
