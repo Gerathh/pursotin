@@ -9,7 +9,7 @@ if [ $# -lt 2 ]; then
 fi
 NUM="$1"; KESTO="$2"; TIEDOSTO="${3:-Esimerkki.stl}"
 MQTT_HOST="${MQTT_HOST:-localhost}"
-pub() { mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1883}" -t "tulostin/$NUM/$1" -m "$2" -r; }
+pub() { mosquitto_pub -h "$MQTT_HOST" -p "${MQTT_PORT:-1886}" -t "tulostin/$NUM/$1" -m "$2" -r; }
 
 pub tiedosto "$TIEDOSTO"
 pub edistyminen 0
