@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import time
+import sys
 import urllib.error
 import urllib.request
 
@@ -38,6 +39,16 @@ def main():
     for state in ["tulostaa","valmis"]:
         call(printer+"/telemetry",{"tiedosto":"smoke.stl","tila":state,"grammat":65},token)
         wait_for_state(state)
+    if "--local-demo" in sys.argv:
+        call(printer+"/noudettu",{})
+    else:
+        confirm_with_login(operator)
+    wait_for_state("vapaa")
+    row = call("/api/history?printer=987654")["recent"][0]
+    assert row["file"]=="smoke.stl" and row["result"]=="valmis" and row["picked"] is not None
+
+
+def confirm_with_login(operator):
     try:
         call(printer+"/noudettu",{})
     except urllib.error.HTTPError as error:
@@ -45,9 +56,6 @@ def main():
     else:
         raise AssertionError("Unauthenticated pickup succeeded")
     call(printer+"/noudettu",{},operator)
-    wait_for_state("vapaa")
-    row = call("/api/history?printer=987654")["recent"][0]
-    assert row["file"]=="smoke.stl" and row["result"]=="valmis" and row["picked"] is not None
 
 if __name__ == "__main__":
     main()

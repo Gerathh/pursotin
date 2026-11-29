@@ -23,6 +23,8 @@ jobs:
           grep -Eq 'changed=0 .*unreachable=0 .*failed=0' second.log
           docker exec -e PYTHONPATH=/src/tilataulu lab python3 -m unittest discover -s tests
           docker exec lab sh -c 'set -a; . /etc/pursotin/credentials; python3 tests/smoke.py'
+          docker exec lab touch /etc/pursotin/local-demo
+          docker exec lab sh -c 'set -a; . /etc/pursotin/credentials; python3 tests/smoke.py --local-demo'
           docker exec lab ./tilataulu/simuloi.sh 1 2 Test.stl
           docker exec lab curl --fail --cacert /var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt https://localhost:8443/api/tilat
           docker exec lab systemctl start pursotin-backup
