@@ -1,4 +1,4 @@
-- name: Install Pursotin 0.9.5 on Debian
+- name: Install Pursotin 0.9.6 on Debian
   hosts: localhost
   connection: local
   become: true
@@ -10,6 +10,18 @@
       ansible.builtin.apt:
         update_cache: true
         cache_valid_time: 86400
+    - name: Set up SSH server for remote simulator control
+      when: pursotin_install_ssh_server | default(false) | bool
+      block:
+        - name: Install OpenSSH server
+          ansible.builtin.apt:
+            name: openssh-server
+            state: present
+        - name: Start SSH and enable it at boot
+          ansible.builtin.systemd_service:
+            name: ssh
+            enabled: true
+            state: started
     - name: Create service account
       ansible.builtin.user:
         name: pursotin

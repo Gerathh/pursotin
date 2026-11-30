@@ -1,4 +1,4 @@
-# Pursotin 0.9.5
+# Pursotin 0.9.6
 
 [Suomenkielinen pikaohje – asennus ja ensimmäinen tulostus](PIKAOHJE.fi.md)
 
@@ -19,7 +19,7 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.9.5 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.9.6 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -105,7 +105,7 @@ The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these ID
 
 ### Run the controls from another Debian computer over Tailscale
 
-On the server, run the main playbook and enable Tailscale on both computers. The existing SSH account must be reachable over the tailnet and able to run the installed simulator as the publisher user. Use a verified host key and a working SSH key/agent or Tailscale SSH login. Test once on the controller with `ssh USER@TAILSCALE-NAME true`, then `ssh -o BatchMode=yes USER@TAILSCALE-NAME true`. If the latter asks for setup or fails, finish SSH authentication before using the GUI.
+On the server, run `ansible-playbook site.yml -K -e pursotin_install_ssh_server=true` to install OpenSSH and enable and start the `ssh` service. Add `-e pursotin_local_demo=true` for local classroom pickup. Local-only installs skip SSH server management. Omitting the option later preserves an existing SSH service. Enable Tailscale on both computers. The existing SSH account must be reachable over the tailnet and able to run the installed simulator as the publisher user. Use a verified host key and a working SSH key/agent or Tailscale SSH login. Test once on the controller with `ssh USER@TAILSCALE-NAME true`, then `ssh -o BatchMode=yes USER@TAILSCALE-NAME true`. If the latter asks for setup or fails, finish SSH authentication before using the GUI.
 
 On the second Debian desktop, install Git and Ansible, clone this repository and run `ansible-playbook simulator-client.yml -K`. This installs the desktop controller and SSH client without provisioning a second server. Open **Pursotin-simulaattori**, select **Etäyhteys Tailscalella** and enter the server address (for example `jere@lab-debian`). On the server's own desktop, leave the checkbox clear to run locally.
 
@@ -199,6 +199,10 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.9.6 · 2026-11-30
+
+- Added optional Ansible provisioning of the SSH server for two-computer demos and verified it with a second playbook run and the remote simulator test.
 
 ### 0.9.5 · 2026-11-30
 
