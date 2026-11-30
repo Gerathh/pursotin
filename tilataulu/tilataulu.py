@@ -50,6 +50,7 @@ def on_message(client, userdata, msg):
             if kentta == "tila":
                 if not msg.retain:
                     history.record(numero, "poistettu", None, now)
+                history.update_fault(numero, "poistettu")
                 tilat.pop(numero, None)
             else:
                 tilat.get(numero, {}).pop(kentta, None)
@@ -63,6 +64,7 @@ def on_message(client, userdata, msg):
                 tulostin["eta_updated"] = now
         if kentta == "tila":
             arvo = arvo.lower()
+            history.update_fault(numero, arvo)
             if not msg.retain and (arvo != tulostin.get("tila") or not tulostin.get("confirmed_state")):
                 history.record(numero, arvo, tulostin.get("tiedosto"), now)
                 tulostin["confirmed_state"] = True
@@ -164,6 +166,10 @@ def api_tilat():
                 legacy = devices.get(legacy_id)
                 if legacy and legacy.get("nimi") == name and legacy["stale"]:
                     del devices[legacy_id]
+        for fault in history.visible_faults():
+            device = devices.setdefault(fault["printer"], {"tila": "waiting", "stale": True})
+            device["fault_token"] = fault["token"]
+            device["fault_acknowledged"] = bool(fault["acknowledged"])
         vastaus = jsonify(devices)
     vastaus.headers["X-MQTT-Connected"] = (
         "1" if mqtt_client is not None and mqtt_client.is_connected() else "0"
@@ -171,8 +177,7 @@ def api_tilat():
     return vastaus
 
 
-@app.post("/api/tulostin/<numero>/noudettu")
-def noudettu(numero):
+def operator_request_error(numero):
     # JSON-vaatimus estää tavallisen ristiinsivuston lomakepyynnön.
     if not request.is_json:
         return jsonify(error="JSON-pyyntö vaaditaan"), 415
@@ -190,6 +195,25 @@ def noudettu(numero):
         password = os.environ.get("OPERATOR_PASSWORD", "")
         if not password or not auth or auth.username != "operator" or not hmac.compare_digest((auth.password or "").encode(), password.encode()):
             return jsonify(error="Operator login required"), 401, {"WWW-Authenticate": 'Basic realm="Pursotin"'}
+    return None
+
+@app.post("/api/tulostin/<numero>/hairio/kuittaa")
+def acknowledge_fault(numero):
+    error = operator_request_error(numero)
+    if error:
+        return error
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("token"), str):
+        return jsonify(error="Missing fault identifier"), 400
+    if not history.acknowledge_fault(numero, data["token"]):
+        return jsonify(error="Fault has changed"), 409
+    return jsonify(ok=True)
+
+@app.post("/api/tulostin/<numero>/noudettu")
+def noudettu(numero):
+    error = operator_request_error(numero)
+    if error:
+        return error
     client = mqtt_client
     with lukko:
         if is_stale(tilat.get(numero, {})):

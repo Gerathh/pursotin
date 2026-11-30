@@ -93,12 +93,13 @@ function createCard(id) {
   const collect = card.querySelector("button");
   collect.textContent = tr("Merkitse noudetuksi","Mark collected");
   collect.onclick = async () => {
+    const token = collect.dataset.fault;
     collect.disabled = true;
     card.dataset.busy = "1";
     try {
-      const response = await fetch("/api/tulostin/"+encodeURIComponent(id)+"/noudettu",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-      if (!response.ok) throw Error(response.status === 401 ? tr("Kirjaudu operator-tunnuksella.","Operator login required.") : tr("Kuittaus epäonnistui.","Collection failed."));
-      card.querySelector(".noutoviesti").textContent = tr("Nouto kuitattu.","Collection confirmed.");
+      const response = await fetch("/api/tulostin/"+encodeURIComponent(id)+(token?"/hairio/kuittaa":"/noudettu"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(token?{token}:{})});
+      if (!response.ok) throw Error(response.status === 401 ? tr("Kirjaudu operator-tunnuksella.","Operator login required.") : tr("Kuittaus epäonnistui.","Acknowledgement failed."));
+      card.querySelector(".noutoviesti").textContent = token ? tr("Häiriö kuitattu.","Fault acknowledged.") : tr("Nouto kuitattu.","Collection confirmed.");
     } catch(e) { card.querySelector(".noutoviesti").textContent=e.message; }
     finally { delete card.dataset.busy; }
   };
@@ -110,10 +111,12 @@ function render(data) {
   for (const [id,card] of cards) if (!(id in data)) { card.remove();cards.delete(id);previous.delete(id); }
   for (const [id,t] of Object.entries(data)) {
     const card = cards.get(id)||createCard(id);
-    const state = t.stale || (!sample && !connected) ? "stale" : t.tila;
+    const state = t.fault_token ? "hairio" : t.stale || (!sample && !connected) ? "stale" : t.tila;
     counts[state] = (counts[state]||0)+1;
     const name = t.nimi || tr("Tulostin ","Printer ")+id;
     if (notifications && previous.has(id) && previous.get(id)!==state && ["valmis","hairio","vapaa"].includes(state)) new Notification(name,{body:labels[state]});
+    if (previous.get(id)!==state || card.dataset.incident!==(t.fault_token || "")) card.querySelector(".noutoviesti").textContent="";
+    card.dataset.incident=t.fault_token || "";
     previous.set(id,state);
     card.className = "kortti "+(Object.hasOwn(labels,state)?state:"stale");
     card.querySelector("h2").textContent=name;
@@ -126,6 +129,12 @@ function render(data) {
     const eta = t.eta_updated && Number.isFinite(Number(t.jaljella)) ? t.eta_updated+Number(t.jaljella) : null;
     card.querySelector(".rivi2").textContent = [hasProgress?pct+" %":"",state==="tulostaa" && eta ? tr("Valmistuu noin ","ETA ")+clock(eta):"",state==="tulostaa" && t.jaljella!=null ? tr("Jäljellä ","Remaining ")+Math.ceil(Number(t.jaljella)/60)+" min":""].filter(Boolean).join(" · ");
     card.querySelector(".warning").textContent=t.grammat!=null && Number(t.grammat)<100 ? tr("Filamentti vähissä","Low filament")+" · "+t.grammat+" g":"";
+    if (t.fault_token) {
+      const notes = [card.querySelector(".warning").textContent];
+      notes.push(t.fault_acknowledged ? tr("Häiriö kuitattu","Fault acknowledged") : tr("Odottaa kuittausta","Awaiting acknowledgement"));
+      if (t.stale || !connected) notes.push(labels.stale);
+      card.querySelector(".warning").textContent = notes.filter(Boolean).join(" · ");
+    }
     card.querySelector(".sensors").textContent=[
       [tr("Filamentti","Filament"),[t.filamentti,t.grammat==null?"":t.grammat+" g"].filter(Boolean).join(" · ")],
       [tr("Työn omistaja","Job owner"),t.omistaja],[tr("Suutin / alusta","Nozzle / bed"),(t.suutin??"—")+" / "+(t.alusta??"—")+" °C"],
@@ -148,8 +157,10 @@ function render(data) {
       }
     }
     const button=card.querySelector("button");
-    button.hidden=sample || t.tila!=="valmis";
-    button.disabled=!connected || state!=="valmis" || !!card.dataset.busy;
+    button.dataset.fault=t.fault_token || "";
+    button.textContent=t.fault_token ? tr("Kuittaa häiriö","Acknowledge fault") : tr("Merkitse noudetuksi","Mark collected");
+    button.hidden=sample || (t.fault_token ? t.fault_acknowledged : t.tila!=="valmis");
+    button.disabled=!!card.dataset.busy || (!t.fault_token && (!connected || state!=="valmis"));
   }
   $("#yhteenveto").replaceChildren(...["vapaa","tulostaa","valmis","hairio","waiting","stale"].filter(s=>!["waiting","stale"].includes(s)||counts[s]).map(s=>{
     const tile=document.createElement("div");tile.className="tilasto tilasto-"+s;

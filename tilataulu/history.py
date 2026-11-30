@@ -42,6 +42,8 @@ def initialize(now=None):
             grams INTEGER, state TEXT);
         CREATE TABLE IF NOT EXISTS example_fields(printer TEXT,field TEXT,value TEXT,PRIMARY KEY(printer,field));
         CREATE TABLE IF NOT EXISTS profiles(printer TEXT PRIMARY KEY, nimi TEXT, malli TEXT);
+        CREATE TABLE IF NOT EXISTS faults(printer TEXT PRIMARY KEY, token TEXT NOT NULL,
+            active INTEGER NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value INTEGER);
         """)
         db.executemany("INSERT OR IGNORE INTO example_fields VALUES(?,?,?)", [
@@ -72,6 +74,24 @@ def initialize(now=None):
                            (profile[0], ["Kotelo.stl","Pidike.stl","Sovitin.stl","Nuppi.stl"][i],
                             end-duration, end, "hairio" if failed else "valmis",
                             None if failed else example_pickup(end, now, profile[0])))
+
+def update_fault(printer, state):
+    with connection() as db:
+        if state == "hairio":
+            db.execute("""INSERT INTO faults(printer,token,active) VALUES(?,hex(randomblob(16)),1)
+                          ON CONFLICT(printer) DO UPDATE SET token=excluded.token,active=1,acknowledged=0
+                          WHERE faults.active=0""", (printer,))
+        else:
+            db.execute("UPDATE faults SET active=0 WHERE printer=? AND active=1", (printer,))
+
+def visible_faults():
+    with connection() as db:
+        return db.execute("SELECT * FROM faults WHERE active=1 OR acknowledged=0").fetchall()
+
+def acknowledge_fault(printer, token):
+    with connection() as db:
+        return db.execute("UPDATE faults SET acknowledged=1 WHERE printer=? AND token=?",
+                          (printer, token)).rowcount == 1
 
 def record(printer, state, filename, now):
     with connection() as db:

@@ -1,4 +1,4 @@
-# Pursotin 0.9.8.3
+# Pursotin 0.9.8.4
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -17,6 +17,8 @@ The project was created as a mini-project for the Server Management (Palvelinten
 ## Features
 
 The live board opens in Finnish and remembers an English language selection. Each card shows the printer, status, file, progress, remaining time and estimated finish when supplied. An estimated spool weight below **100 g** triggers a visible warning. Open **Lisätiedot ja historia** for model, filament, owner, temperatures, last update, optional camera link and recent jobs. The compact globe and FI/EN control in the top header switches language. The adjacent wall display button opens full screen and remains available to exit. The example lab link and optional browser alerts are placed in the footer to keep the main board clear.
+
+**Fault acknowledgement.** On a live printer card, choose **Kuittaa häiriö** (Acknowledge fault) when you have seen the alert. Everyone sees the acknowledgement. A silent printer keeps its fault badge, with signal loss shown separately. The alert clears after both acknowledgement and recovery. [Issue #1](https://github.com/Gerathh/pursotin/issues/1)
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
@@ -203,6 +205,10 @@ For physical printers, Pursotin could accept the original STL model and its slic
 Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
+
+### 0.9.8.4 · 2026-11-30
+
+- Keep printer faults visible across stale telemetry, disconnects and board restarts. Choose **Kuittaa häiriö** to acknowledge a fault for everyone. The fault clears once the operator has acknowledged it and the printer has reported recovery. Acknowledgement uses the pickup access rules and sends no command to the printer.
 
 ### 0.9.8.3 · 2026-11-30
 
