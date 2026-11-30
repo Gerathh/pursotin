@@ -31,3 +31,19 @@ with webdriver.Chrome(options=options) as browser:
     wait.until(lambda d: "Anturikotelo.stl" in d.find_element(By.CSS_SELECTOR,".kortti").text and
                "Kotelo.stl" in d.find_element(By.CSS_SELECTOR,".kortti details").text)
     assert browser.execute_script("return document.documentElement.scrollWidth <= innerWidth")
+
+    browser.get("http://localhost:8080/")
+    loimu = browser.find_element(By.CSS_SELECTOR, '[aria-label="Mark collected on Loimu"]')
+    loimu.click()
+    assert browser.find_element(By.XPATH, "//div[contains(@class,'printer-top') and contains(.,'Loimu')]/following-sibling::strong").text == "Available"
+    run = browser.find_element(By.ID, "run-demo")
+    pickup = browser.find_element(By.CSS_SELECTOR, "#demo-printer .pickup")
+    run.click()
+    assert not pickup.is_displayed()
+    WebDriverWait(browser, 25).until(lambda d: pickup.is_displayed())
+    pickup.click()
+    assert browser.find_element(By.ID, "demo-status").text == "Available"
+    assert not browser.find_element(By.ID, "demo-bar").is_displayed()
+    assert "SensorHousing.stl" not in browser.find_element(By.ID, "demo-printer").text
+    run.click()
+    assert browser.find_element(By.ID, "demo-status").text == "Printing"
