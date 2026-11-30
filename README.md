@@ -1,4 +1,4 @@
-# Pursotin 0.9.2
+# Pursotin 0.9.3
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -17,7 +17,7 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.9.2 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.9.3 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -88,6 +88,10 @@ On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/loca
 ## Debian desktop simulator
 
 After running the playbook, open **Pursotin-simulaattori** from the Debian desktop application menu as the user who installed the board. Choose one of the four demo printers, enter a filename and duration in seconds, and set nozzle temperature, bed temperature, material and remaining grams. Click **Avaa live-taulu**, then **Käynnistä tulostus**. The live board records the simulated job through the normal authenticated MQTT connection. Set the remaining material below 100 g to demonstrate the low-filament warning. **Simuloi häiriö** interrupts the running job. For another simultaneous print, open another simulator window and select a different printer.
+
+![Pursotin desktop simulator with Havu selected and the completed job ready for pickup](images/GUIsimu.png)
+
+In this example, Havu has finished a 30-second simulation of `Anturikotelo.stl`. The operator selected PLA, a nozzle temperature of 215 °C and a bed temperature of 60 °C. Open the live board to see the same job and confirm pickup.
 
 The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these IDs for the demo. **Avaa live-taulu** opens `/?simulator`, where each card waits for its first message. A fresh available status turns the card green. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
 
@@ -162,6 +166,12 @@ To send live completion, release and fault events to an existing automation, set
 - Hardware-tested Bambu, OctoPrint and Moonraker adapters
 - Maintenance scheduling and individual operator accounts
 
+### Possible uses for the desktop GUI
+
+- **Printer management:** A lab operator could select a physical printer, inspect its current job and request a pause through a model-specific adapter. The GUI would show the printer's acknowledgement before marking it paused.
+- **Maintenance and filament changes:** When replacing a spool or nozzle, staff could record the material, starting weight or replacement date against that printer. The next shift could see what changed.
+- **Classroom exercises:** A teacher could save a repeatable scenario, such as a low spool on Havu followed by a fault on Usva, and rerun it for each group without occupying a physical printer.
+
 ## Authors and contributions
 
 ### Jere Pellinen - Developer
@@ -181,6 +191,10 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.9.3 · 2026-11-30
+
+- Added a screenshot and worked example of the Debian desktop simulator. Documented possible GUI extensions for physical printers, maintenance records and repeatable classroom exercises.
 
 ### 0.9.2 · 2026-11-30
 
