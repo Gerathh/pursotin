@@ -6,7 +6,7 @@ import select
 import subprocess
 import sys
 
-PRINTERS = {"Säde": "901", "Havu": "902", "Loimu": "903", "Usva": "904"}
+PRINTERS = {"Säde": "1", "Havu": "2", "Loimu": "3", "Usva": "4"}
 
 def main():
     job = json.loads(sys.stdin.buffer.readline(8192))

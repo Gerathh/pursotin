@@ -5,6 +5,7 @@ from unittest.mock import patch
 import time
 import tkinter as tk
 from urllib.request import urlopen
+from urllib.parse import urljoin
 
 from simulaattori import Simulator
 
@@ -22,7 +23,7 @@ def until(predicate):
 
 def printer():
     with urlopen("http://localhost:5000/api/tilat", timeout=3) as response:
-        return json.load(response).get("901", {})
+        return json.load(response).get("1", {})
 
 if "--ssh" in sys.argv:
     ui.remote_toggle.invoke()
@@ -30,7 +31,7 @@ if "--ssh" in sys.argv:
     with patch("webbrowser.open") as opener:
         ui.open_board()
         until(lambda: opener.called)
-        with urlopen(opener.call_args.args[0]+"api/demo", timeout=5) as response:
+        with urlopen(urljoin(opener.call_args.args[0], "/api/demo"), timeout=5) as response:
             assert len(json.load(response)) == 4
 
 ui.values["seconds"].set("0")
@@ -42,6 +43,7 @@ ui.values["grams"].set("65")
 ui.start_button.invoke()
 until(lambda: printer().get("tila") == "tulostaa")
 data = printer()
+assert data["nimi"] == "Säde"
 assert (data["tiedosto"],data["grammat"],data["suutin"],data["alusta"]) == ("Testi & kotelo.stl","65","215","60")
 until(lambda: ui.process is None and printer().get("tila") == "valmis")
 ui.values["seconds"].set("30")

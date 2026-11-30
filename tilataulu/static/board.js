@@ -11,9 +11,10 @@ const tr = (fi, eng) => en ? eng : fi;
 const locale = en ? "en-GB" : "fi-FI";
 document.documentElement.lang = en ? "en" : "fi";
 const labels = {
-  vapaa: tr("Vapaa","Available"), tulostaa: tr("Tulostaa","Printing"),
+  vapaa: tr("Valmis tulostamaan","Ready to print"), tulostaa: tr("Tulostaa","Printing"),
   valmis: tr("Noudettavissa","Ready for pickup"), hairio: tr("Häiriö","Fault"),
-  stale: tr("Ei tuoretta yhteyttä","No recent signal"),
+  waiting: tr("Odottaa yhteyttä","Waiting for connection"),
+  stale: tr("Tilatieto vanhentunut","No recent signal"),
   keskeytynyt: tr("Keskeytynyt","Interrupted")
 };
 const cards = new Map();
@@ -150,7 +151,7 @@ function render(data) {
     button.hidden=sample || t.tila!=="valmis";
     button.disabled=!connected || state!=="valmis" || !!card.dataset.busy;
   }
-  $("#yhteenveto").replaceChildren(...["vapaa","tulostaa","valmis","hairio","stale"].filter(s=>s!=="stale"||counts.stale).map(s=>{
+  $("#yhteenveto").replaceChildren(...["vapaa","tulostaa","valmis","hairio","waiting","stale"].filter(s=>!["waiting","stale"].includes(s)||counts[s]).map(s=>{
     const tile=document.createElement("div");tile.className="tilasto tilasto-"+s;
     const num=document.createElement("strong");num.textContent=counts[s]||0;
     const label=document.createElement("span");label.textContent=labels[s];tile.append(num,label);return tile;
@@ -162,7 +163,7 @@ async function poll() {
     if (preview) {
       lastData=(await fixture).printers;
     } else {
-      const res=await fetch(sample?"/api/demo":"/api/tilat",{cache:"no-store",signal:AbortSignal.timeout(5000)});
+      const res=await fetch(sample?"/api/demo":(params.has("simulator")?"/api/tilat?simulator":"/api/tilat"),{cache:"no-store",signal:AbortSignal.timeout(5000)});
       if (!res.ok) throw Error();
       lastData=await res.json();
       connected=!sample && res.headers.get("X-MQTT-Connected")==="1";

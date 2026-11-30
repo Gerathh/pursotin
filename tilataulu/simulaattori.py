@@ -94,7 +94,7 @@ class Simulator:
 
     def open_board(self):
         if not self.remote.get():
-            webbrowser.open("http://localhost:5000/")
+            webbrowser.open("http://localhost:5000/?simulator")
             return
         try:
             target = self.destination()
@@ -132,7 +132,7 @@ class Simulator:
                 self.status.set("SSH-tunnelin avaaminen aikakatkaistiin.")
                 self.close_tunnel()
             return
-        webbrowser.open(f"http://localhost:{self.port}/")
+        webbrowser.open(f"http://localhost:{self.port}/?simulator")
 
     def start(self):
         if self.process is not None:

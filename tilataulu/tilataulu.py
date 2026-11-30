@@ -2,6 +2,7 @@
 """Tilataulu: kuuntelee MQTT-viestejä (paho) ja jakaa tilan selaimelle (flask)."""
 import hmac
 import time
+from simulator_worker import PRINTERS
 import history
 import events
 import math
@@ -152,8 +153,16 @@ def telemetry(numero):
 @app.route("/api/tilat")
 def api_tilat():
     with lukko:
-        # näytetään vain tulostimet, joille on asetettu tila
-        vastaus = jsonify({n: dict(t, stale=is_stale(t)) for n, t in tilat.items() if "tila" in t})
+        devices = {n: dict(t, stale=is_stale(t)) for n, t in tilat.items() if "tila" in t}
+        if "simulator" in request.args or os.path.isfile("/etc/pursotin/local-demo"):
+            for name, number in PRINTERS.items():
+                device = devices.setdefault(number, {"tila": "waiting", "stale": False})
+                device.setdefault("nimi", name)
+                legacy_id = str(900 + int(number))
+                legacy = devices.get(legacy_id)
+                if legacy and legacy.get("nimi") == name and legacy["stale"]:
+                    del devices[legacy_id]
+        vastaus = jsonify(devices)
     vastaus.headers["X-MQTT-Connected"] = (
         "1" if mqtt_client is not None and mqtt_client.is_connected() else "0"
     )

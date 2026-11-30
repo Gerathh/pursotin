@@ -1,5 +1,5 @@
 x-runtime: &runtime
-  image: pursotin:0.9.1
+  image: pursotin:0.9.2
   build: .
 services:
   init:
