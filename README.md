@@ -1,4 +1,4 @@
-# Pursotin 0.9.8
+# Pursotin 0.9.8.1
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -170,6 +170,7 @@ To send live completion, release and fault events to an existing automation, set
 ## Future updates
 
 - Printer reservations, a waiting list and next-user notifications
+- HTTP support for printers without native MQTT: poll a documented printer or print-server API and forward status updates to Pursotin’s existing telemetry endpoint.
 - Hardware-tested Bambu, OctoPrint and Moonraker adapters
 - Maintenance scheduling and individual operator accounts
 
@@ -197,8 +198,13 @@ Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
 
+### 0.9.8.1 · 2026-11-30
+
+- Added printer-side HTTP adapters to the roadmap in the README and on the project website.
+
 ### 0.9.8 · 2026-11-30
 
+- Redesigned the project website, including its navigation, printer cards and responsive layout.
 - Put the project website, interactive print-and-collect simulation and read-only demo board in context at the top of the README.
 - Describe each contributor’s role and the work they did together.
 - Scroll simulation controls into view before clicking them in the mobile browser test.
