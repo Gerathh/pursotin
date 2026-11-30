@@ -1,4 +1,4 @@
-# Pursotin 0.9.4
+# Pursotin 0.9.5
 
 [Suomenkielinen pikaohje – asennus ja ensimmäinen tulostus](PIKAOHJE.fi.md)
 
@@ -19,17 +19,23 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**[Open the 0.9.4 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
+**[Open the 0.9.5 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
 ## Installation
 
-On a Debian 13 system with systemd and a sudo-capable account:
+### Prerequisites
+
+Start with a booted Debian 13 computer or VM using APT and systemd, a working Debian package mirror, internet access to GitHub and a regular user with sudo access. For the local desktop simulator, log into a graphical desktop with a web browser. A headless server can instead be controlled from a second Debian desktop. Tailscale and SSH are prerequisites only for remote control.
+
+For a fresh or minimal Debian installation, follow the [step-by-step Finnish setup guide](PIKAOHJE.fi.md), including how to set up sudo and install Xfce and Firefox from a text console.
+
+### Install on the Debian host
 
 ```bash
 sudo apt update
-sudo apt install -y git ansible
+sudo apt install -y ca-certificates git ansible
 git clone https://github.com/Gerathh/pursotin.git
 cd pursotin
 ansible-playbook site.yml -K
@@ -193,6 +199,10 @@ Jere estimates that he carried out approximately 90% of the overall project work
 Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
 
 ## Changelog
+
+### 0.9.5 · 2026-11-30
+
+- Documented the prerequisites and manual setup for a fresh Debian 13 installation, including sudo, a graphical desktop, first-run service checks and optional SSH over Tailscale.
 
 ### 0.9.4 · 2026-11-30
 

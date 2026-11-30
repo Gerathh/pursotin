@@ -1,4 +1,4 @@
-- name: Install Pursotin 0.9.4 on Debian
+- name: Install Pursotin 0.9.5 on Debian
   hosts: localhost
   connection: local
   become: true
