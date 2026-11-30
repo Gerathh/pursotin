@@ -1,4 +1,4 @@
-# Pursotin 0.9.8.1
+# Pursotin 0.9.8.2
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -20,7 +20,7 @@ The live board opens in Finnish and remembers an English language selection. Eac
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
 
-**Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
+**Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Outside demo mode, live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
 ## Installation
 
@@ -100,7 +100,7 @@ After running the playbook, open **Pursotin-simulaattori** from the Debian deskt
 
 In this example, Havu has finished a 30-second simulation of `Anturikotelo.stl`. The operator selected PLA, a nozzle temperature of 215 °C and a bed temperature of 60 °C. Open the live board to see the same job and confirm pickup.
 
-The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these IDs for the demo. **Avaa live-taulu** opens `/?simulator`, where each card waits for its first message. A fresh available status turns the card green. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
+The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these IDs for the demo. **Avaa live-taulu** opens `/?simulator`, where the four demo printers start as ready to print when MQTT is connected. A demo printer last reported as available stays green while idle. Other reported states still expire after 90 seconds without a fresh message. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
 
 ### Run the controls from another Debian computer over Tailscale
 
@@ -197,6 +197,11 @@ To send live completion, release and fault events to an existing automation, set
 Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
+
+### 0.9.8.2 · 2026-11-30
+
+- Show the four named printers as ready to print at startup in the simulator and local classroom demo. Available printers stay ready while idle. Stale active jobs and a lost broker connection still show “Ei tuoretta tilatietoa”.
+- Fixed an indentation error in the demo status handler that prevented the service from starting.
 
 ### 0.9.8.1 · 2026-11-30
 

@@ -158,7 +158,7 @@ def api_tilat():
             for name, number in PRINTERS.items():
                 device = devices.setdefault(number, {"tila": "vapaa", "stale": False})
                 if device["tila"] == "vapaa":
-                device["stale"] = False
+                    device["stale"] = False
                 device.setdefault("nimi", name)
                 legacy_id = str(900 + int(number))
                 legacy = devices.get(legacy_id)
