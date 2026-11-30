@@ -14,7 +14,7 @@ const labels = {
   vapaa: tr("Valmis tulostamaan","Ready to print"), tulostaa: tr("Tulostaa","Printing"),
   valmis: tr("Noudettavissa","Ready for pickup"), hairio: tr("Häiriö","Fault"),
   waiting: tr("Odottaa yhteyttä","Waiting for connection"),
-  stale: tr("Tilatieto vanhentunut","No recent signal"),
+  stale: tr("Ei tuoretta tilatietoa","No recent signal"),
   keskeytynyt: tr("Keskeytynyt","Interrupted")
 };
 const cards = new Map();
