@@ -156,7 +156,9 @@ def api_tilat():
         devices = {n: dict(t, stale=is_stale(t)) for n, t in tilat.items() if "tila" in t}
         if "simulator" in request.args or os.path.isfile("/etc/pursotin/local-demo"):
             for name, number in PRINTERS.items():
-                device = devices.setdefault(number, {"tila": "waiting", "stale": False})
+                device = devices.setdefault(number, {"tila": "vapaa", "stale": False})
+                if device["tila"] == "vapaa":
+                device["stale"] = False
                 device.setdefault("nimi", name)
                 legacy_id = str(900 + int(number))
                 legacy = devices.get(legacy_id)
