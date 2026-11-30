@@ -1,4 +1,4 @@
-# Pursotin 0.9.8.4
+# Pursotin 0.9.8.5
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -96,13 +96,13 @@ On the Ansible-installed Debian demo machine, run `sudo touch /etc/pursotin/loca
 
 ## Debian desktop simulator
 
-After running the playbook, open **Pursotin-simulaattori** from the Debian desktop application menu as the user who installed the board. Choose one of the four demo printers, enter a filename and duration in seconds, and set nozzle temperature, bed temperature, material and remaining grams. Click **Avaa live-taulu**, then **Käynnistä tulostus**. The live board records the simulated job through the normal authenticated MQTT connection. Set the remaining material below 100 g to demonstrate the low-filament warning. **Simuloi häiriö** interrupts the running job. For another simultaneous print, open another simulator window and select a different printer.
+After running the playbook, open **Pursotin-simulaattori** from the Debian desktop application menu as the user who installed the board. Choose one of the four demo printers, enter a filename and duration in seconds, and set nozzle temperature, bed temperature, material and remaining grams. Click **Avaa live-taulu**, then **Käynnistä tulostus**. The live board records the simulated job through the normal authenticated MQTT connection. Set the remaining material below 100 g to demonstrate the low-filament warning. **Simuloi häiriö** interrupts the running job. To run another print at the same time, select a different printer in the same window, set its job details and press **Käynnistä tulostus**. **Simuloi häiriö** targets the selected running job. After a job finishes, collect the part and press **Merkitse noudetuksi** on the live board before starting another job on that printer.
 
 ![Pursotin desktop simulator with Havu selected and the completed job ready for pickup](images/GUIsimu.png)
 
 In this example, Havu has finished a 30-second simulation of `Anturikotelo.stl`. The operator selected PLA, a nozzle temperature of 215 °C and a bed temperature of 60 °C. Open the live board to see the same job and confirm pickup.
 
-The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these IDs for the demo. **Avaa live-taulu** opens `/?simulator`, where the four demo printers start as ready to print when MQTT is connected. A demo printer last reported as available stays green while idle. Other reported states still expire after 90 seconds without a fresh message. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
+The simulator uses Säde (1), Havu (2), Loimu (3) and Usva (4). Reserve these IDs for the demo. **Avaa live-taulu** opens `/?simulator`, where the four demo printers start as ready to print when MQTT is connected. A demo printer last reported as available stays green while idle. A finished demo printer waits for pickup even after 90 seconds of silence. Open the live board at localhost:5000 to see changes. The read-only example on GitHub Pages is a separate snapshot. You can also launch the installed application with `python3 /opt/pursotin/tilataulu/simulaattori.py` in a Debian graphical session.
 
 ### Run the controls from another Debian computer over Tailscale
 
@@ -119,7 +119,7 @@ Both modes offer the same filenames, durations, temperatures, materials, progres
 ./tilataulu/simuloi.sh 1 20 Anturikotelo.stl
 ```
 
-Use **Merkitse noudetuksi** after physically collecting the finished print. The server requires recent printer data and broker acknowledgements. Operator authentication is required unless the explicitly enabled localhost classroom demo is in use. It clears the previous job and returns the printer to available. Demonstration commands send finite bursts of updates. A silent simulator ages out after 90 seconds, just like a silent device. Run the simulator again or send a new state for another test.
+Use **Merkitse noudetuksi** after physically collecting the finished print. The server checks the reported state and waits for broker acknowledgements. Operator authentication is required unless the explicitly enabled localhost classroom demo is in use. It clears the previous job and returns the printer to available. Demonstration commands send finite bursts of updates. The four demo printers (IDs 1–4) stay ready for pickup until collected, even after 90 seconds.
 
 MQTT topics use `tulostin/<numeric-id>/<field>`. Use `tila` with `vapaa`, `tulostaa`, `valmis` or `hairio`. Send `tiedosto` before `tila` when starting a job. Progress is `edistyminen` (0–100) and remaining seconds are `jaljella`. Optional fields are `nimi`, `malli`, `filamentti`, `grammat`, `omistaja`, `suutin`, `alusta` and `kamera` (a camera URL). Publish fresh heartbeat or telemetry at least once every 30 seconds, including while idle. Empty retained values remove a field; clearing the status removes its card. Retained replay never proves a device is online.
 
@@ -205,6 +205,11 @@ For physical printers, Pursotin could accept the original STL model and its slic
 Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
+
+### 0.9.8.5 · 2026-11-30
+
+- Fixed [#2](https://github.com/Gerathh/pursotin/issues/2). Simulated printers reject new jobs while printing or waiting for pickup, including starts from a second controller or the command line.
+- Run jobs on different printers from one desktop window locally or over SSH. Interrupt only the selected printer. Closing the window offers to interrupt all its active jobs.
 
 ### 0.9.8.4 · 2026-11-30
 

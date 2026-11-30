@@ -64,6 +64,7 @@
       user board
       topic readwrite tulostin/+/+
       user publisher
+      topic read tulostin/+/tila
       topic write tulostin/+/+
   notify: Restart Mosquitto
 

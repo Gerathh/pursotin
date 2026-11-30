@@ -77,7 +77,8 @@ Kun lopun `PLAY RECAP` näyttää `failed=0` ja `unreachable=0`, asennus on valm
 1. Avaa Debianin sovellusvalikosta **Pursotin-simulaattori**. Käytä samaa käyttäjätunnusta, jolla ajoit asennuksen.
 2. Jätä **Etäyhteys Tailscalella** pois päältä. Valitse tulostimeksi **Havu**, nimeksi `Anturikotelo.stl` ja kestoksi **30 sekuntia**.
 3. Paina **Avaa live-taulu**. Palaa simulaattorin ikkunaan ja paina **Käynnistä tulostus**. Havun kortissa näkyvät työn nimi, edistyminen ja jäljellä oleva aika.
-4. Kun kortissa lukee **Noudettavissa**, paina selaimessa **Merkitse noudetuksi**. Kortti vaihtuu vihreäksi ja näyttää **Valmis tulostamaan**.
+4. Jos haluat tulostaa samaan aikaan toisella tulostimella, valitse samassa ikkunassa esimerkiksi **Säde**, anna työn tiedot ja käynnistä se. Havun työ jatkuu taustalla. **Simuloi häiriö** keskeyttää vain valitun tulostimen työn.
+5. Valmis työ varaa tulostimen noutoon asti. Kun kortissa lukee **Noudettavissa**, paina selaimessa **Merkitse noudetuksi**. Kortti vaihtuu vihreäksi ja näyttää **Valmis tulostamaan**.
 
 ![Pursotin-simulaattori Debianissa. Havulle on valittu 30 sekunnin työ ja PLA-filamentti.](images/GUIsimu.png)
 

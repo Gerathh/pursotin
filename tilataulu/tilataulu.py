@@ -105,7 +105,10 @@ def logo():
     )
 
 
-def is_stale(t):
+def is_stale(t, printer=None):
+    # Simulated jobs stop publishing at completion and wait for an explicit pickup.
+    if printer in PRINTERS.values() and t.get("tila") == "valmis":
+        return False
     return time.time() - t.get("seen", 0) > 90
 
 @app.get("/api/demo")
@@ -155,7 +158,7 @@ def telemetry(numero):
 @app.route("/api/tilat")
 def api_tilat():
     with lukko:
-        devices = {n: dict(t, stale=is_stale(t)) for n, t in tilat.items() if "tila" in t}
+        devices = {n: dict(t, stale=is_stale(t, n)) for n, t in tilat.items() if "tila" in t}
         if "simulator" in request.args or os.path.isfile("/etc/pursotin/local-demo"):
             for name, number in PRINTERS.items():
                 device = devices.setdefault(number, {"tila": "vapaa", "stale": False})
@@ -216,7 +219,7 @@ def noudettu(numero):
         return error
     client = mqtt_client
     with lukko:
-        if is_stale(tilat.get(numero, {})):
+        if is_stale(tilat.get(numero, {}), numero):
             return jsonify(error="Tilatieto on vanhentunut"), 409
         if tilat.get(numero, {}).get("tila") != "valmis":
             return jsonify(error="Tulostus ei ole valmis noudettavaksi"), 409

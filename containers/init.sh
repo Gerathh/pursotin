@@ -31,7 +31,7 @@ keyfile /broker/server.key
 persistence true
 persistence_location /retained/
 EOF
-printf '%s\n' 'user board' 'topic readwrite tulostin/+/+' 'user publisher' 'topic write tulostin/+/+' > /broker/acl
+printf '%s\n' 'user board' 'topic readwrite tulostin/+/+' 'user publisher' 'topic read tulostin/+/tila' 'topic write tulostin/+/+' > /broker/acl
 chown -R mosquitto:mosquitto /broker /retained
 chown -R pursotin:pursotin /client /data
 chmod 0700 /client /data

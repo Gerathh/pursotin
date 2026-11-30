@@ -18,11 +18,10 @@ from simulator_worker import PRINTERS
 class Simulator:
     def __init__(self, root):
         self.root = root
-        self.process = None
+        self.jobs = {}
         self.tunnel = None
         self.tunnel_target = None
         self.closing = False
-        self.stopping = False
         self.values = {}
         root.title("Pursotin · Simulaattori")
         panel = ttk.Frame(root, padding=18)
@@ -70,6 +69,10 @@ class Simulator:
         ttk.Button(buttons, text="Avaa live-taulu", command=self.open_board).pack(side="left")
         self.status = tk.StringVar(value="Valitse asetukset ja käynnistä tulostus.")
         ttk.Label(panel, textvariable=self.status, wraplength=400).grid(row=11, column=0, columnspan=2, sticky="w", pady=6)
+        self.selected = self.values["printer"].get()
+        self.defaults = {key: value.get() for key, value in self.values.items() if key != "printer"}
+        self.settings = {}
+        self.values["printer"].trace_add("write", self.select_printer)
         root.protocol("WM_DELETE_WINDOW", self.close)
 
     def change_target(self):
@@ -135,7 +138,8 @@ class Simulator:
         webbrowser.open(f"http://localhost:{self.port}/?simulator")
 
     def start(self):
-        if self.process is not None:
+        printer = self.values["printer"].get()
+        if self.closing or printer in self.jobs:
             return
         values = {key: value.get().strip() for key, value in self.values.items()}
         if not values["file"] or len(values["file"].encode()) > 255:
@@ -152,76 +156,85 @@ class Simulator:
             except ValueError:
                 self.status.set(f"{label}: anna kokonaisluku väliltä {minimum}–{maximum}.")
                 return
-        self.errors = tempfile.TemporaryFile()
+        errors = tempfile.TemporaryFile()
+        process = None
         try:
             if self.remote.get():
                 command = self.ssh()+[self.destination(), "/usr/bin/python3", "/opt/pursotin/tilataulu/simulator_worker.py"]
             else:
                 command = ["/usr/bin/python3", str(HERE/"simulator_worker.py")]
-            self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=self.errors)
-            self.process.stdin.write((json.dumps(values)+"\n").encode())
-            self.process.stdin.flush()
+            process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=errors)
+            process.stdin.write((json.dumps(values)+"\n").encode())
+            process.stdin.flush()
         except (OSError, ValueError) as error:
-            if self.process is not None:
-                self.process.stdin.close()
-                self.process.wait()
-                self.process = None
-            self.errors.close()
+            if process is not None:
+                process.terminate()
+                process.wait()
+                process.stdin.close()
+            errors.close()
             self.status.set(str(error))
             return
-        self.stopping = False
-        self.remote_toggle.configure(state="disabled")
-        self.host.configure(state="disabled")
-        for widget, _ in self.inputs:
-            widget.configure(state="disabled")
-        self.start_button.configure(state="disabled")
-        self.stop_button.configure(state="normal")
-        self.status.set(f"{values['printer']} · {values['file']} · {values['seconds']} s")
-        self.root.after(150, self.check)
+        self.jobs[printer] = (process, errors)
+        self.refresh_controls()
+        self.status.set(f"{printer} · {values['file']} · {values['seconds']} s")
+        self.root.after(150, lambda: self.check(printer))
 
-    def check(self):
-        result = self.process.poll()
+    def select_printer(self, *_):
+        self.settings[self.selected] = {key: self.values[key].get() for key in self.defaults}
+        self.selected = self.values["printer"].get()
+        for key, value in self.settings.get(self.selected, self.defaults).items():
+            self.values[key].set(value)
+        self.refresh_controls()
+
+    def refresh_controls(self):
+        printer = self.values["printer"].get()
+        busy = printer in self.jobs
+        for widget, state in self.inputs[1:]:
+            widget.configure(state="disabled" if busy else state)
+        self.start_button.configure(state="disabled" if busy or self.closing else "normal")
+        can_stop = busy and not self.jobs[printer][0].stdin.closed
+        self.stop_button.configure(state="normal" if can_stop else "disabled")
+        self.remote_toggle.configure(state="disabled" if self.jobs else "normal")
+        self.host.configure(state="normal" if self.remote.get() and not self.jobs else "disabled")
+
+    def check(self, printer):
+        process, errors = self.jobs[printer]
+        result = process.poll()
         if result is None:
-            self.root.after(150, self.check)
+            self.root.after(150, lambda: self.check(printer))
             return
-        self.process.stdin.close()
-        self.errors.seek(0)
-        error = self.errors.read(500).decode(errors="replace").strip()
-        self.errors.close()
-        self.process = None
-        if self.closing:
+        process.stdin.close()
+        errors.seek(0)
+        error = errors.read(1000).decode(errors="replace").strip()
+        errors.close()
+        del self.jobs[printer]
+        if self.closing and not self.jobs:
             self.close_tunnel()
             self.root.destroy()
             return
-        self.remote_toggle.configure(state="normal")
-        self.change_target()
-        for widget, state in self.inputs:
-            widget.configure(state=state)
-        self.start_button.configure(state="normal")
-        self.stop_button.configure(state="disabled")
-        if result == 0:
-            self.status.set("Tuloste on valmis noudettavaksi live-taulussa.")
-        elif result == 75:
-            self.status.set("Tulostin on jo käytössä toisessa simulaattori-ikkunassa.")
-        elif result == 130:
-            self.status.set("Häiriö lähetetty live-taululle.")
-        else:
-            self.status.set(error or "Simulointi epäonnistui. Tarkista Mosquitto-yhteys.")
+        self.refresh_controls()
+        messages = {0: "Tuloste on valmis noudettavaksi live-taulussa.",
+                    75: "Tulostimella on jo tulostus käynnissä.",
+                    76: "Nouda edellinen tuloste ja paina live-taulussa Merkitse noudetuksi.",
+                    130: "Häiriö lähetetty live-taululle."}
+        self.status.set(f"{printer} · {messages.get(result, error or 'Simulointi epäonnistui.')}")
 
     def stop(self):
-        if self.process and self.process.poll() is None and not self.stopping:
-            self.stopping = True
-            self.process.stdin.close()
-            self.stop_button.configure(state="disabled")
-            self.status.set("Keskeytetään tulostusta…")
+        printer = self.values["printer"].get()
+        if printer in self.jobs:
+            self.jobs[printer][0].stdin.close()
+            self.refresh_controls()
+            self.status.set(f"{printer} · Keskeytetään tulostusta…")
 
     def close(self):
-        if self.process is None:
+        if not self.jobs:
             self.close_tunnel()
             self.root.destroy()
-        elif messagebox.askyesno("Sulje simulaattori", "Keskeytetäänkö tulostus ja suljetaanko ikkuna?"):
+        elif messagebox.askyesno("Sulje simulaattori", "Keskeytetäänkö kaikki käynnissä olevat tulostukset?"):
             self.closing = True
-            self.stop()
+            for process, _ in self.jobs.values():
+                process.stdin.close()
+            self.refresh_controls()
 
 
 if __name__ == "__main__":
