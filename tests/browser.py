@@ -33,17 +33,23 @@ with webdriver.Chrome(options=options) as browser:
     assert browser.execute_script("return document.documentElement.scrollWidth <= innerWidth")
 
     browser.get("http://localhost:8080/")
+    def click_simulator_control(button):
+        browser.execute_script(
+            "arguments[0].scrollIntoView({behavior: 'instant', block: 'center'})", button
+        )
+        button.click()
+
     loimu = browser.find_element(By.CSS_SELECTOR, '[aria-label="Mark collected on Loimu"]')
-    loimu.click()
+    click_simulator_control(loimu)
     assert browser.find_element(By.XPATH, "//div[contains(@class,'printer-top') and contains(.,'Loimu')]/following-sibling::strong").text == "Available"
     run = browser.find_element(By.ID, "run-demo")
     pickup = browser.find_element(By.CSS_SELECTOR, "#demo-printer .pickup")
-    run.click()
+    click_simulator_control(run)
     assert not pickup.is_displayed()
     WebDriverWait(browser, 25).until(lambda d: pickup.is_displayed())
-    pickup.click()
+    click_simulator_control(pickup)
     assert browser.find_element(By.ID, "demo-status").text == "Available"
     assert not browser.find_element(By.ID, "demo-bar").is_displayed()
     assert "SensorHousing.stl" not in browser.find_element(By.ID, "demo-printer").text
-    run.click()
+    click_simulator_control(run)
     assert browser.find_element(By.ID, "demo-status").text == "Printing"

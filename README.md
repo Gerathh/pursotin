@@ -1,15 +1,16 @@
-# Pursotin 0.9.7
-
-[Suomenkielinen pikaohje – asennus ja ensimmäinen tulostus](PIKAOHJE.fi.md)
+# Pursotin 0.9.8
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
+- **[Project website](https://gerathh.github.io/pursotin/)** — See what Pursotin does and try the short print-and-collect simulation.
+- **[Open the demo board](https://gerathh.github.io/pursotin/tilataulu/?preview)** — Explore the actual dashboard layout, printer details and seven-day history with read-only example data. No installation required.
+- **[Suomenkielinen pikaohje](PIKAOHJE.fi.md)** — Asenna Pursotin Debianille ja käynnistä ensimmäinen simuloitu tulostus omalla tilataulullasi.
+
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
-**Developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
+**Lead developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
 **Co-developer:** Tommi Karell  
-**License:** [GNU General Public License v3.0](LICENSE)  
-**Project website:** [Explore Pursotin](https://gerathh.github.io/pursotin/)
+**License:** [GNU General Public License v3.0](LICENSE)
 
 ![Pursotin status board](images/pursotin.png)
 
@@ -18,8 +19,6 @@ The project was created as a mini-project for the Server Management (Palvelinten
 The live board opens in Finnish and remembers an English language selection. Each card shows the printer, status, file, progress, remaining time and estimated finish when supplied. An estimated spool weight below **100 g** triggers a visible warning. Open **Lisätiedot ja historia** for model, filament, owner, temperatures, last update, optional camera link and recent jobs. The compact globe and FI/EN control in the top header switches language. The adjacent wall display button opens full screen and remains available to exit. The example lab link and optional browser alerts are placed in the footer to keep the main board clear.
 
 SQLite stores printer names, models and job transitions. The seven-day report ranks printers by observed printing hours for jobs that ended in the period. The percentage divides those hours by 168 hours. It lists successful, failed and interrupted jobs, plus pickup delay when observed. Long jobs are clipped at the start of the window. Ongoing jobs are excluded. Missing telemetry limits the accuracy of these estimates.
-
-**[Open the 0.9.7 example lab in your browser](https://gerathh.github.io/pursotin/tilataulu/?preview)** to explore a read-only snapshot exported from the SQLite seed, without installing anything.
 
 **Katso esimerkki** on the installed board opens four fictional printers and 21 sample jobs spanning seven days. The example is frozen at installation time and never affects live counts. Live cards appear when the first real or simulated status arrives. Browser alerts are opt-in while the board is open. They cover completion, faults, release and overdue pickup. Browsers require a secure context and notification permission.
 
@@ -182,23 +181,27 @@ To send live completion, release and fault events to an existing automation, set
 
 ## Authors and contributions
 
-### Jere Pellinen - Developer
+### Jere Pellinen - Lead developer
 
 - Overall technical direction, architecture and primary implementation
 - Ansible playbook and roles, Mosquitto configuration and infrastructure automation
 - Original HTML and JavaScript implementation, dashboard design and project website
 - Integration, troubleshooting and technical guidance throughout the project
 
-Jere estimates that he carried out approximately 90% of the overall project work.
-
 ### Tommi Karell - Co-developer
 
 - Contributions to the Python backend, MQTT message handling and printer simulation scripts
 - Contributions to JavaScript development and joint testing and troubleshooting
 
-Tommi worked on these components with technical guidance from Jere. Both participated in the remote demonstration setup.
+Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
+
+### 0.9.8 · 2026-11-30
+
+- Put the project website, interactive print-and-collect simulation and read-only demo board in context at the top of the README.
+- Describe each contributor’s role and the work they did together.
+- Scroll simulation controls into view before clicking them in the mobile browser test.
 
 ### 0.9.7 · 2026-11-30
 
