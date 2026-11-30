@@ -1,4 +1,4 @@
-# Pursotin 0.9.8.2
+# Pursotin 0.9.8.3
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
@@ -174,6 +174,12 @@ To send live completion, release and fault events to an existing automation, set
 - Hardware-tested Bambu, OctoPrint and Moonraker adapters
 - Maintenance scheduling and individual operator accounts
 
+### Reprint a previous job (proposed)
+
+A first step would be a **Simulate this job again** action in the job history. It would start a new simulated job using the original filename and settings and keep the earlier run in the history.
+
+For physical printers, Pursotin could accept the original STL model and its sliced G-code when a job is submitted, store the files once in SQLite and link each run to them. **Print again** would show the saved printer, nozzle and material settings. After checking compatibility and confirming that the printer reports itself idle, the operator could start a new run through a supported print server’s HTTP API. MQTT would carry progress updates back to the board. The STL could be sliced again for a different printer or setup.
+
 ### Possible uses for the desktop GUI
 
 - **Printer management:** A lab operator could select a physical printer, inspect its current job and request a pause through a model-specific adapter. The GUI would show the printer's acknowledgement before marking it paused.
@@ -197,6 +203,10 @@ To send live completion, release and fault events to an existing automation, set
 Jere and Tommi tested the system together and set up the remote demonstration.
 
 ## Changelog
+
+### 0.9.8.3 · 2026-11-30
+
+- Added a proposal to the README and project website for replaying a simulated job and eventually reprinting an archived file on a compatible printer.
 
 ### 0.9.8.2 · 2026-11-30
 
