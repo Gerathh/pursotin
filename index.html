@@ -279,6 +279,14 @@ svg { display: block; flex-shrink: 0; }
   .progress i { background: Highlight; forced-color-adjust: none; }
   :where(a,button):focus-visible { outline: 3px solid Highlight; box-shadow: none; }
 }
+.nav-tools { display: flex; align-items: center; gap: .55rem; }
+.language-switch { min-height: 44px; padding: 0 .65rem; border: 1px solid #8494ae; color: #233856; background: white; font-weight: 650; border-radius: 9px; }
+.nav .repo-link { background: #193ca6; color: white; border: 2px solid #193ca6; box-shadow: 0 2px 6px #193ca62b; }
+.nav .repo-link:hover { background: #112e83; }
+.board-preview { display: block; width: 100%; height: 28rem; border: 0; background: #192537; }
+.preview-note { margin: .7rem 0 1rem; }
+@media (max-width: 760px) { .nav-tools { grid-column: 2; grid-row: 1; } }
+@media (max-width: 420px) { .nav .brand-logo { width: min(105px, 100%); height: auto; } .nav-tools { gap: .3rem; } }
 </style>
 </head>
 <body>
@@ -295,17 +303,17 @@ svg { display: block; flex-shrink: 0; }
 <symbol id="expand" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 14 8-14 8Z" fill="currentColor"/></symbol>
 </defs></svg>
-<header class="nav"><div class="wrap nav-inner"><a class="brand" href="#top" aria-label="Pursotin home"><img class="brand-logo" src="images/pursotinlogo.png" alt="Pursotin" width="206" height="58" decoding="async"></a><nav class="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#demo">Demo</a><a href="#architecture">Technology</a><a href="#roadmap">Roadmap</a><a href="#about">About</a></nav><a class="btn small" href="https://github.com/Gerathh/pursotin"><svg aria-hidden="true"><use href="#github"/></svg> GitHub ↗</a></div></header>
-<main id="main"><section class="hero" id="top"><div class="wrap"><div class="hero-grid"><div class="hero-copy"><div class="eyebrow">Open source · 3D printer monitoring</div><h1>Every printer.<span class="gradient">One view.</span></h1><p>Know what is printing, what is available and what is ready to collect — without walking around the workshop. Pursotin brings your 3D printer fleet into one clear, browser-based dashboard.</p><div class="actions"><a class="btn primary" href="#demo"><svg aria-hidden="true"><use href="#play"/></svg> Explore the demo</a><a class="btn" href="https://github.com/Gerathh/pursotin"><svg aria-hidden="true"><use href="#github"/></svg> View source code</a></div><div class="meta"><span>GPL-3.0</span><span>MQTT powered</span><span>Self-hosted</span></div></div><div class="visual"><div class="dash"><div class="dashbar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Pursotin / Fleet overview</span><span style="color:var(--blue)">01</span></div><div class="dashbody"><div class="dash-head"><strong>Printer status</strong><span class="live">Interactive preview</span></div><div class="printer-grid"><div class="printer"><div class="printer-top">Säde <i class="light available"></i></div><svg class="printer-icon available" aria-hidden="true"><use href="#printer"/></svg><strong class="available">Available</strong><small>Ready for a new job</small></div><div class="printer" id="demo-printer"><div class="printer-top">Havu <i class="light printing" id="demo-light"></i></div><svg class="printer-icon printing" id="demo-icon" aria-hidden="true"><use href="#printer"/></svg><strong class="printing" id="demo-status">Printing</strong><small class="job-file">SensorHousing.stl</small><div class="progress" id="demo-bar" role="progressbar" aria-label="Simulated print progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i id="demo-fill"></i></div><small id="demo-detail">64% · 18s remaining</small><button type="button" class="pickup" aria-label="Mark collected on Havu" hidden>Mark collected</button></div><div class="printer"><div class="printer-top">Loimu <i class="light ready"></i></div><svg class="printer-icon ready" aria-hidden="true"><use href="#printer"/></svg><strong class="ready">Ready to collect</strong><small class="job-file">Bracket.stl</small><button type="button" class="pickup" aria-label="Mark collected on Loimu">Mark collected</button></div><div class="printer"><div class="printer-top">Usva <i class="light error"></i></div><svg class="printer-icon error" aria-hidden="true"><use href="#printer"/></svg><strong class="error">Needs attention</strong><small>Check printer</small></div></div><div class="dash-footer"><span>Simulated data · not a live printer feed</span><button type="button" id="run-demo">Run sample print ↻</button></div><span id="demo-announcement" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span></div></div><p class="visual-caption">Run a sample print on Havu, or mark Loimu’s finished print collected.</p></div></div><div class="statbar"><div class="stat"><strong>4 states</strong><span>At a glance</span></div><div class="stat"><strong>1 sec</strong><span>Dashboard refresh</span></div><div class="stat"><strong>1 playbook</strong><span>Dependency setup</span></div><div class="stat"><strong>Open</strong><span>Extensible architecture</span></div></div></div></section>
+<header class="nav"><div class="wrap nav-inner"><a class="brand" href="#top" aria-label="Pursotin home"><img class="brand-logo" src="images/pursotinlogo.png" alt="Pursotin" width="206" height="58" decoding="async"></a><nav class="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#demo">Demo</a><a href="#architecture">Technology</a><a href="#roadmap">Roadmap</a><a href="#about">About</a></nav><div class="nav-tools"><button type="button" class="language-switch" id="site-language" lang="fi" aria-label="Vaihda suomeksi">Suomi</button><a class="btn primary small repo-link" href="https://github.com/Gerathh/pursotin"><svg aria-hidden="true"><use href="#github"/></svg> GitHub ↗</a></div></div></header>
+<main id="main"><section class="hero" id="top"><div class="wrap"><div class="hero-grid"><div class="hero-copy"><div class="eyebrow">Open source · 3D printer monitoring</div><h1>Every printer.<span class="gradient">One view.</span></h1><p>Know what is printing, what is available and what is ready to collect — without walking around the workshop. Pursotin brings your 3D printer fleet into one clear, browser-based dashboard.</p><div class="actions"><a class="btn primary" href="#demo"><svg aria-hidden="true"><use href="#play"/></svg> See the actual dashboard</a><a class="btn" href="https://github.com/Gerathh/pursotin"><svg aria-hidden="true"><use href="#github"/></svg> View source code</a></div><div class="meta"><span>GPL-3.0</span><span>MQTT powered</span><span>Self-hosted</span></div></div><div class="visual"><div class="dash"><div class="dashbar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Website example</span><span style="color:var(--blue)">01</span></div><div class="dashbody"><div class="dash-head"><strong>Printer status</strong><span class="live">Browser-only illustration</span></div><div class="printer-grid"><div class="printer"><div class="printer-top">Säde <i class="light available"></i></div><svg class="printer-icon available" aria-hidden="true"><use href="#printer"/></svg><strong class="available">Available</strong><small>Ready for a new job</small></div><div class="printer" id="demo-printer"><div class="printer-top">Havu <i class="light printing" id="demo-light"></i></div><svg class="printer-icon printing" id="demo-icon" aria-hidden="true"><use href="#printer"/></svg><strong class="printing" id="demo-status">Printing</strong><small class="job-file">SensorHousing.stl</small><div class="progress" id="demo-bar" role="progressbar" aria-label="Simulated print progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i id="demo-fill"></i></div><small id="demo-detail">64% · 18s remaining</small><button type="button" class="pickup" aria-label="Mark collected on Havu" hidden>Mark collected</button></div><div class="printer"><div class="printer-top">Loimu <i class="light ready"></i></div><svg class="printer-icon ready" aria-hidden="true"><use href="#printer"/></svg><strong class="ready">Ready to collect</strong><small class="job-file">Bracket.stl</small><button type="button" class="pickup" aria-label="Mark collected on Loimu">Mark collected</button></div><div class="printer"><div class="printer-top">Usva <i class="light error"></i></div><svg class="printer-icon error" aria-hidden="true"><use href="#printer"/></svg><strong class="error">Needs attention</strong><small>Check printer</small></div></div><div class="dash-footer"><span>Local sample data · no server connection</span><button type="button" id="run-demo">Run sample print ↻</button></div><span id="demo-announcement" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span></div></div><p class="visual-caption">This is a stand-alone illustration for the project website. The buttons run in your browser only. The Debian application has a different interface and receives printer updates through MQTT.</p></div></div><div class="statbar"><div class="stat"><strong>4 states</strong><span>At a glance</span></div><div class="stat"><strong>1 sec</strong><span>Dashboard refresh</span></div><div class="stat"><strong>1 playbook</strong><span>Dependency setup</span></div><div class="stat"><strong>Open</strong><span>Extensible architecture</span></div></div></div></section>
 <section class="section" id="features"><div class="wrap"><div class="section-head"><div class="eyebrow">Why Pursotin?</div><h2>Less checking.<br>More creating.</h2><p>A shared printer fleet should not require constant manual checks. Pursotin gives makers, students and workshop staff the information they need in one place.</p></div><div class="feature-grid">
 <article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#eye"/></svg></div><h3>Instant overview</h3><p>Clearly distinguish available, printing, finished and error states with visual indicators and readable status labels.</p></article>
 <article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#clock"/></svg></div><h3>See when a job will finish</h3><p>Track the active file, progress and finish time. A low-spool warning tells you when the reported filament drops below 100 g.</p></article>
 <article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#network"/></svg></div><h3>One shared dashboard</h3><p>Bring together multiple printers or simulation sources in a central view, instead of checking each machine separately.</p></article>
 <article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#terminal"/></svg></div><h3>Simple deployment</h3><p>Ansible installs the required packages and configures the MQTT service. No complex application platform is required.</p></article>
 <article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#globe"/></svg></div><h3>Connect across locations</h3><p>Use Tailscale to connect demo machines over a private network, with the broker and web app hosted independently of the publisher.</p></article>
-<article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#expand"/></svg></div><h3>A week of print history</h3><p>Open a printer’s details to see temperatures, material and recent jobs. Compare recorded printing hours across the lab, or switch to full screen for a shared display.</p><a class="textlink" href="tilataulu/?preview">Open the 0.9.8.5 example lab ↗</a></article>
+<article class="feature"><div class="iconbox"><svg aria-hidden="true"><use href="#expand"/></svg></div><h3>A week of print history</h3><p>Open a printer’s details to see temperatures, material and recent jobs. Compare recorded printing hours across the lab, or switch to full screen for a shared display.</p><a class="textlink" href="tilataulu/?preview">Explore the dashboard with sample data ↗</a></article>
 </div></div></section>
-<section class="section alt" id="demo"><div class="wrap"><div class="split"><div><div class="eyebrow">The actual project</div><h2>A dashboard that just makes sense.</h2><p style="margin-top:18px">The working course demo simulates four 3D printers, with status changes and print progress transmitted through a real MQTT broker.</p><div class="bullets"><div class="bullet"><span class="check">✓</span> A browser-based display for a shared workshop or classroom.</div><div class="bullet"><span class="check">✓</span> Run a simulated job or change a printer's state from another computer.</div><div class="bullet"><span class="check">✓</span> The current implementation does not require physical printers for testing.</div></div><a class="textlink" href="https://github.com/Gerathh/pursotin#usage">Try the working project on Debian ↗</a></div><figure class="screenshot" style="margin:0"><div class="shot-header"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div> Original project screenshot</div><img id="real-shot" src="images/pursotin.png" alt="Screenshot of the actual Pursotin 3D printer status board" loading="lazy"><div class="shot-fallback" id="shot-fallback"><p>The original screenshot is available in the project repository.</p><a href="https://github.com/Gerathh/pursotin/blob/main/images/pursotin.png">View screenshot on GitHub ↗</a></div><figcaption class="shot-note">The real Pursotin interface, as documented in the repository.</figcaption></figure></div><div style="margin-top:65px" class="section-head"><div class="eyebrow">Watch it in action</div><h2>From MQTT message<br>to printer status.</h2><p>See the installation, live status updates and the remote demonstration in our project video.</p></div><div class="video-shell" id="video-shell"><div class="video-placeholder" id="video-placeholder"><div class="play"><svg aria-hidden="true"><use href="#play"/></svg></div><h3>Project video coming soon</h3><p>Our YouTube demonstration will appear here.</p></div></div><p class="video-label">Pursotin project demonstration · Haaga-Helia · 2026</p></div></section>
+<section class="section alt" id="demo"><div class="wrap"><div class="split"><div><div class="eyebrow">The actual project</div><h2>The Pursotin dashboard</h2><p style="margin-top:18px">The working course demo simulates four 3D printers, with status changes and print progress transmitted through a real MQTT broker.</p><div class="bullets"><div class="bullet"><span class="check">✓</span> A browser-based display for a shared workshop or classroom.</div><div class="bullet"><span class="check">✓</span> Run a simulated job or change a printer's state from another computer.</div><div class="bullet"><span class="check">✓</span> The current implementation does not require physical printers for testing.</div></div><a class="btn primary" href="tilataulu/?preview">Open the actual interface with sample data ↗</a><p class="preview-note">This read-only preview uses the same interface as the Debian installation. Its example jobs are stored on this website.</p><a class="textlink" href="https://github.com/Gerathh/pursotin#usage">Try the working project on Debian ↗</a></div><figure class="screenshot" style="margin:0"><div class="shot-header">Dashboard preview · sample jobs</div><iframe class="board-preview" src="tilataulu/?preview" loading="lazy" title="Pursotin dashboard with read-only sample jobs"></iframe><figcaption class="shot-note">Explore the printer cards and history in the same layout used on Debian.</figcaption></figure></div><div style="margin-top:65px" class="section-head"><div class="eyebrow">Watch it in action</div><h2>From MQTT message<br>to printer status.</h2><p>See the installation, live status updates and the remote demonstration in our project video.</p></div><div class="video-shell" id="video-shell"><div class="video-placeholder" id="video-placeholder"><div class="play"><svg aria-hidden="true"><use href="#play"/></svg></div><h3>Project video coming soon</h3><p>Our YouTube demonstration will appear here.</p></div></div><p class="video-label">Pursotin project demonstration · Haaga-Helia · 2026</p></div></section>
 <section class="section" id="architecture"><div class="wrap"><div class="section-head"><div class="eyebrow">Under the hood</div><h2>Simple by design.<br>Open by choice.</h2><p>A lightweight, loosely coupled architecture based on established open-source tools. The dashboard does not need to know how each printer produces its status messages.</p></div><div class="flow"><article class="flow-step"><small>01 / SOURCE</small><h3>Printer data</h3><p>Simulation scripts today; device adapters in the future.</p></article><article class="flow-step"><small>02 / TRANSPORT</small><h3>MQTT broker</h3><p>Mosquitto receives and distributes printer messages.</p></article><article class="flow-step"><small>03 / BACKEND</small><h3>Python + Flask</h3><p>Paho receives data and Flask serves the status API.</p></article><article class="flow-step"><small>04 / DISPLAY</small><h3>Web dashboard</h3><p>JavaScript refreshes the browser view every second.</p></article></div><div class="techstrip"><a href="https://www.debian.org/">Debian 13</a><a href="https://docs.ansible.com/">Ansible</a><a href="https://mosquitto.org/">Mosquitto</a><a href="https://www.python.org/">Python</a><a href="https://eclipse.dev/paho/">Paho MQTT</a><a href="https://flask.palletsprojects.com/">Flask</a><a href="https://tailscale.com/">Tailscale</a></div><div class="split" style="margin-top:62px"><div><div class="eyebrow">Infrastructure as code</div><h2>Install once.<br>Maintain with confidence.</h2><p style="margin-top:17px">Instead of manually installing and configuring every dependency, Pursotin uses an Ansible playbook to describe the desired infrastructure state. Configuration stays in version control and can be reapplied consistently.</p><div class="bullets"><div class="bullet"><span class="check">✓</span> A small set of commands for a Debian machine.</div><div class="bullet"><span class="check">✓</span> Idempotent configuration design: rerun the playbook without unnecessary changes.</div><div class="bullet"><span class="check">✓</span> One source of truth for managed packages, configuration and services.</div></div><a class="textlink" href="https://github.com/Gerathh/pursotin#installation">Read the full installation guide ↗</a></div><div><div class="code"><div class="code-top"><span>Debian 13 / terminal</span><button id="copy-code" type="button" class="copy">Copy commands</button></div><pre id="install-code"><span class="comment"># Install prerequisites</span>
 sudo apt update
 sudo apt install git ansible
@@ -317,8 +325,8 @@ ansible-playbook site.yml -K
 
 <span class="comment"># Services are already running</span>
 systemctl is-active pursotin</pre></div><p class="code-note">Open localhost:5000 on the Debian host. The playbook provisions SQLite, accounts, MQTT over TLS, a local HTTPS endpoint and nightly backups. The example lab is available from the board.</p></div></div></div></section>
-<section class="section alt" id="roadmap"><div class="wrap"><div class="section-head"><div class="eyebrow">Beyond the prototype</div><h2>Different printers.<br>One common language.</h2><p>Pursotin is designed around the data, not a particular printer brand. A printer that exposes status through MQTT, a documented API or compatible host software can potentially be connected using a small adapter.</p></div><div class="roadmap"><article class="roadcard"><div class="eyebrow">Printer compatibility</div><h3>16 documented Bambu Lab models</h3><p>The ha-bambulab project lists 16 models across four series that report status via MQTT. A representative market-wide percentage is unavailable. Firmware and message formats still matter.</p><p>Example only: in a fictional four-printer lab with two native MQTT devices, native coverage is 50% (2/4). For printers without native MQTT, we plan to build adapters that read a printer or print server’s HTTP API and forward status updates to Pursotin.</p><a class="textlink" href="https://github.com/greghesp/ha-bambulab#supported-printers">View the model list ↗</a></article><article class="roadcard"><div class="eyebrow">Why MQTT?</div><h3>One update reaches every subscriber</h3><p>A printer publishes a small status message when its state changes. The broker distributes it to interested services. Retained values let a restarted dashboard recover the last known state; freshness checks distinguish old readings.</p><a class="textlink" href="https://mqtt.org/">Read about MQTT ↗</a></article><article class="roadcard"><div class="eyebrow">Scaling</div><h3>From a classroom to a print farm</h3><p>Adding publishers and unique printer IDs is straightforward in the current topic model. Larger deployments would benefit from grouping, search, authentication and tested broker capacity.</p></article><article class="roadcard"><div class="eyebrow">Easy operation</div><h3>Designed for people, not terminals</h3><p>Once set up, a user needs only a browser to read the dashboard. Central configuration reduces routine maintenance. The board starts automatically. Run the Debian desktop simulator locally or control the lab over Tailscale. Choose a printer, set temperatures and start a job with a button. Choose Finnish or English and open details only when needed. Printer reservations are planned.</p><details><summary>Roadmap idea: print a previous job again</summary><p>Need another copy of a part? A first step would let you replay a job from the simulator’s history. A future hardware integration could archive the STL and printer-specific G-code in SQLite, then send a confirmed repeat job to a compatible printer via HTTP and show its progress via MQTT.</p></details></article></div><p class="note"><strong>Current project scope:</strong> The working prototype uses simulated printers. The live board accepts normalized MQTT and HTTP telemetry. Vendor-specific mappings still require hardware testing. Actual compatibility depends on firmware, API access and available device data. No universal compatibility or large-fleet performance has been verified.</p></div></section>
-<section class="section" id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">The people behind Pursotin</div><h2>Built to learn.<br>Designed to be useful.</h2><p>A student mini-project combining server management, networking, automation and practical application development.</p></div><div class="team"><article class="person"><div class="avatar" aria-hidden="true">JP</div><div><h3>Jere Pellinen</h3><span class="role">Lead developer · Architecture &amp; implementation</span><p>Led the project's technical direction and primary implementation, including Ansible, Mosquitto, infrastructure automation, the dashboard and project website. Provided hands-on technical guidance, integration and troubleshooting throughout development.</p><a class="textlink" href="https://github.com/Gerathh">GitHub profile ↗</a> <a class="textlink" style="margin-left:14px" href="https://www.linkedin.com/in/jere-pellinen-3946102ba/">LinkedIn ↗</a></div></article><article class="person"><div class="avatar" aria-hidden="true">TK</div><div><h3>Tommi Karell</h3><span class="role">Project contributor · Backend &amp; simulation</span><p>Contributed to the Python backend, MQTT message handling, printer simulation scripts and JavaScript development.</p></div></article></div><p class="note">Jere and Tommi tested the system together, investigated issues and set up the remote demonstration.</p><div class="edu"><div><h3>Haaga-Helia University of Applied Sciences</h3><p>Server Management (Palvelinten hallinta) · ICI001AS3A-3017 · 2026<br>Instructor: Tero Karvinen</p></div><div class="edu-links"><a href="https://www.haaga-helia.fi/en">University ↗</a><a href="https://terokarvinen.com/palvelinten-hallinta/">Course ↗</a><a href="https://terokarvinen.com/">Instructor ↗</a></div></div></div></section>
+<section class="section alt" id="roadmap"><div class="wrap"><div class="section-head"><div class="eyebrow">Beyond the prototype</div><h2>Different printers.<br>One common language.</h2><p>Pursotin is designed around the data, not a particular printer brand. A printer that exposes status through MQTT, a documented API or compatible host software can potentially be connected using a small adapter.</p></div><div class="roadmap"><article class="roadcard"><div class="eyebrow">Printer compatibility</div><h3>16 documented Bambu Lab models</h3><p>The ha-bambulab project lists 16 models across four series that report status via MQTT. A representative market-wide percentage is unavailable. Firmware and message formats still matter.</p><p>Example only: in a fictional four-printer lab with two native MQTT devices, native coverage is 50% (2/4). For printers without native MQTT, we plan to build adapters that read a printer or print server’s HTTP API and forward status updates to Pursotin.</p><a class="textlink" href="https://github.com/greghesp/ha-bambulab#supported-printers">View the model list ↗</a></article><article class="roadcard"><div class="eyebrow">Why MQTT?</div><h3>One update reaches every subscriber</h3><p>A printer publishes a small status message when its state changes. The broker distributes it to interested services. Retained values let a restarted dashboard recover the last known state; freshness checks distinguish old readings.</p><a class="textlink" href="https://mqtt.org/">Read about MQTT ↗</a></article><article class="roadcard"><div class="eyebrow">Scaling</div><h3>From a classroom to a print farm</h3><p>Adding publishers and unique printer IDs is straightforward in the current topic model. Larger deployments would benefit from grouping, search, authentication and tested broker capacity.</p></article><article class="roadcard"><div class="eyebrow">Easy operation</div><h3>Designed for people, not terminals</h3><p>Once set up, a user needs only a browser to read the dashboard. Central configuration reduces routine maintenance. The board starts automatically. Run the Debian desktop simulator locally or control the lab over Tailscale. Choose a printer, set temperatures and start a job with a button. Choose Finnish or English and open details only when needed. Printer reservations are planned.</p><details><summary>Planned mobile app</summary><p>Check printer availability and job progress from a phone, and receive a notification when a print is ready to collect.</p></details><details><summary>Roadmap idea: print a previous job again</summary><p>Need another copy of a part? A first step would let you replay a job from the simulator’s history. A future hardware integration could archive the STL and printer-specific G-code in SQLite, then send a confirmed repeat job to a compatible printer via HTTP and show its progress via MQTT.</p></details></article></div><p class="note"><strong>Current project scope:</strong> The working prototype uses simulated printers. The live board accepts normalized MQTT and HTTP telemetry. Vendor-specific mappings still require hardware testing. Actual compatibility depends on firmware, API access and available device data. No universal compatibility or large-fleet performance has been verified.</p></div></section>
+<section class="section" id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">The people behind Pursotin</div><h2>Built to learn.<br>Designed to be useful.</h2><p>A student mini-project combining server management, networking, automation and practical application development.</p></div><div class="team"><article class="person"><div class="avatar" aria-hidden="true">JP</div><div><h3>Jere Pellinen</h3><span class="role">Lead developer · Architecture &amp; implementation</span><p>Led the project's technical direction and primary implementation, including Ansible, Mosquitto, infrastructure automation, the dashboard and project website. Provided hands-on technical guidance, integration and troubleshooting throughout development.</p><a class="textlink" href="https://github.com/Gerathh">GitHub profile ↗</a> <a class="textlink" style="margin-left:14px" href="https://www.linkedin.com/in/jere-pellinen-3946102ba/">LinkedIn ↗</a></div></article><article class="person"><div class="avatar" aria-hidden="true">TK</div><div><h3>Tommi Karell</h3><span class="role">Project contributor · Backend &amp; simulation</span><p>Contributed to the Python backend, MQTT message handling, printer simulation scripts and JavaScript development.</p><a class="textlink" href="https://github.com/TommiKarell">GitHub profile ↗</a></div></article></div><p class="note">Jere and Tommi tested the system together, investigated issues and set up the remote demonstration.</p><div class="edu"><div><h3>Haaga-Helia University of Applied Sciences</h3><p>Server Management (Palvelinten hallinta) · ICI001AS3A-3017 · 2026<br>Instructor: Tero Karvinen</p></div><div class="edu-links"><a href="https://www.haaga-helia.fi/en">University ↗</a><a href="https://terokarvinen.com/palvelinten-hallinta/">Course ↗</a><a href="https://terokarvinen.com/">Instructor ↗</a></div></div></div></section>
 <section class="cta"><div class="wrap"><div class="eyebrow">Free and open source</div><h2>Make your printers<br><span class="gradient" style="display:inline">easier to see.</span></h2><p>Explore the code, try the simulation or build on the idea. Pursotin is available under the GNU General Public License v3.0.</p><div class="actions"><a class="btn primary" href="https://github.com/Gerathh/pursotin"><svg aria-hidden="true"><use href="#github"/></svg> Get Pursotin on GitHub</a><a class="btn" href="https://github.com/Gerathh/pursotin/blob/main/LICENSE">Read the license ↗</a></div></div></section></main>
 <footer class="footer"><div class="wrap footer-inner"><div>© 2026 Jere Pellinen &amp; Tommi Karell · Pursotin</div><div class="footer-links"><a href="https://github.com/Gerathh/pursotin">Source &amp; documentation</a><a href="https://github.com/Gerathh/pursotin/issues">Issues</a><a href="https://github.com/Gerathh/pursotin/blob/main/LICENSE">GPL-3.0</a><a href="#top">Back to top ↑</a></div><div style="width:100%;font-size:.73rem">Independent student project. Website design assisted by ChatGPT.</div></div></footer>
 <script>
@@ -330,12 +338,224 @@ if (/^[\w-]{11}$/.test(YOUTUBE_VIDEO_ID)) {
  const placeholder=document.getElementById('video-placeholder');
  placeholder.innerHTML='<div class="play"><svg aria-hidden="true"><use href="#play"/></svg></div><h3>Watch the Pursotin demo</h3><p>Play to load the YouTube video.</p><button class="btn primary video-load" type="button" style="margin-top:16px">Play video</button>';
  placeholder.querySelector('button').addEventListener('click',()=>{
-  const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+YOUTUBE_VIDEO_ID+'?autoplay=1';frame.title='Pursotin project demonstration';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';document.getElementById('video-shell').replaceChildren(frame);
+  const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+YOUTUBE_VIDEO_ID+'?autoplay=1';frame.title=document.documentElement.lang === 'fi' ? 'Pursottimen esittelyvideo' : 'Pursotin project demonstration';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';document.getElementById('video-shell').replaceChildren(frame);
  });
 }
-const shot=document.getElementById('real-shot');let triedRemote=false;
-function imageFailure(){if(!triedRemote){triedRemote=true;shot.src='https://raw.githubusercontent.com/Gerathh/pursotin/main/images/pursotin.png';}else{shot.style.display='none';document.getElementById('shot-fallback').style.display='block';}}
-shot.addEventListener('error',imageFailure);if(shot.complete&&!shot.naturalWidth)imageFailure();
+
+const finnish = {
+  "Dashboard preview · sample jobs": "Tilataulun esikatselu · esimerkkityöt",
+  "Pursotin dashboard with read-only sample jobs": "Pursottimen tilataulu tarkasteltavilla esimerkkitöillä",
+  "Explore the printer cards and history in the same layout used on Debian.": "Tutki tulostinkortteja ja historiaa samassa näkymässä kuin Debianilla.",
+  "Skip to content": "Siirry sisältöön",
+  "Features": "Ominaisuudet",
+  "Demo": "Tilataulu",
+  "Technology": "Tekniikka",
+  "Roadmap": "Kehityssuunnitelmat",
+  "About": "Tekijät",
+  "Open source · 3D printer monitoring": "Avoin lähdekoodi · 3D-tulostimien seuranta",
+  "Every printer.": "Kaikki tulostimet.",
+  "One view.": "Yksi näkymä.",
+  "Know what is printing, what is available and what is ready to collect — without walking around the workshop. Pursotin brings your 3D printer fleet into one clear, browser-based dashboard.": "Mikä tulostin on vapaa? Joko valmiin työn voi hakea? Pursotin näyttää koko tulostuslaboratorion tilanteen selaimessa.",
+  "See the actual dashboard": "Tutustu oikeaan tilatauluun",
+  "View source code": "Katso lähdekoodi",
+  "MQTT powered": "MQTT-viestintä",
+  "Self-hosted": "Omalla palvelimella",
+  "Website example": "Mainossivun esimerkki",
+  "Printer status": "Tulostimien tilat",
+  "Browser-only illustration": "Kokeilu omassa selaimessa",
+  "Available": "Valmis tulostamaan",
+  "Ready for a new job": "Valmis uudelle työlle",
+  "Printing": "Tulostaa",
+  "64% · 18s remaining": "64 % · 18 s jäljellä",
+  "Mark collected": "Merkitse noudetuksi",
+  "Ready to collect": "Noudettavissa",
+  "Needs attention": "Häiriö",
+  "Check printer": "Tarkista tulostin",
+  "Local sample data · no server connection": "Paikallinen esimerkkidata · ei palvelinyhteyttä",
+  "Run sample print ↻": "Käynnistä esimerkkityö ↻",
+  "This is a stand-alone illustration for the project website. The buttons run in your browser only. The Debian application has a different interface and receives printer updates through MQTT.": "Tämä erillinen esimerkki on tehty mainossivua varten. Painikkeet toimivat vain omassa selaimessa. Debianille asennettavalla Pursottimella on oma tilataulu, joka saa tulostimien tilatiedot MQTT:n kautta.",
+  "4 states": "4 tilaa",
+  "At a glance": "Yhdellä silmäyksellä",
+  "1 sec": "1 sekunti",
+  "Dashboard refresh": "Päivitysväli",
+  "1 playbook": "1 playbook",
+  "Dependency setup": "Ympäristön asennus",
+  "Open": "Avoin",
+  "Extensible architecture": "Laajennettava arkkitehtuuri",
+  "Why Pursotin?": "Miksi Pursotin?",
+  "Less checking.": "Vähemmän tarkistuskierroksia.",
+  "More creating.": "Enemmän aikaa tekemiseen.",
+  "A shared printer fleet should not require constant manual checks. Pursotin gives makers, students and workshop staff the information they need in one place.": "Opiskelijat, työpajan ohjaajat ja tulostajat näkevät samasta paikasta, mikä kone on vapaana ja mikä työ odottaa noutoa.",
+  "Instant overview": "Tilanne yhdellä silmäyksellä",
+  "Clearly distinguish available, printing, finished and error states with visual indicators and readable status labels.": "Kortin teksti ja väri kertovat, onko tulostin vapaa, tulostamassa, noutoa odottamassa vai häiriötilassa.",
+  "See when a job will finish": "Milloin työ valmistuu?",
+  "Track the active file, progress and finish time. A low-spool warning tells you when the reported filament drops below 100 g.": "Seuraa tiedostonimeä, työn etenemistä ja valmistumisaikaa. Taulu varoittaa, kun kelalla on ilmoituksen mukaan alle 100 g filamenttia.",
+  "One shared dashboard": "Yhteinen tilataulu",
+  "Bring together multiple printers or simulation sources in a central view, instead of checking each machine separately.": "Usean tulostimen tai simulaattorin tilatiedot näkyvät samassa näkymässä.",
+  "Simple deployment": "Asennus Ansiblella",
+  "Ansible installs the required packages and configures the MQTT service. No complex application platform is required.": "Ansible asentaa tarvittavat paketit ja määrittää MQTT-palvelun.",
+  "Connect across locations": "Etäohjaus",
+  "Use Tailscale to connect demo machines over a private network, with the broker and web app hosted independently of the publisher.": "Tailscale yhdistää demokoneet yksityiseen verkkoon. Ohjainta voi käyttää toiselta koneelta, kun välittäjä ja tilataulu toimivat palvelimella.",
+  "A week of print history": "Viikon tulostushistoria",
+  "Open a printer’s details to see temperatures, material and recent jobs. Compare recorded printing hours across the lab, or switch to full screen for a shared display.": "Tulostimen lisätiedoista näet lämpötilat, materiaalin ja viimeisimmät työt. Vertaile laboratorion tulostustunteja tai avaa taulu koko näytön infonäytöksi.",
+  "Explore the dashboard with sample data ↗": "Tutki tilataulua esimerkkidatalla ↗",
+  "The actual project": "Varsinainen projekti",
+  "The Pursotin dashboard": "Pursottimen tilataulu",
+  "The working course demo simulates four 3D printers, with status changes and print progress transmitted through a real MQTT broker.": "Kurssiprojektissa simuloidaan neljää 3D-tulostinta. Niiden tilat ja tulostuksen eteneminen välitetään tilataululle oikean MQTT-välittäjän kautta.",
+  "A browser-based display for a shared workshop or classroom.": "Yhteinen selainnäkymä työpajalle tai luokkaan.",
+  "Run a simulated job or change a printer's state from another computer.": "Käynnistä simuloitu työ tai muuta tulostimen tilaa toiselta koneelta.",
+  "The current implementation does not require physical printers for testing.": "Kokeiluun riittää tietokone ilman fyysistä tulostinta.",
+  "Open the actual interface with sample data ↗": "Avaa oikea käyttöliittymä esimerkkidatalla ↗",
+  "This read-only preview uses the same interface as the Debian installation. Its example jobs are stored on this website.": "Esikatselussa on sama käyttöliittymä kuin Debian-asennuksessa. Voit tarkastella sivustolle tallennettuja esimerkkitöitä.",
+  "Try the working project on Debian ↗": "Kokeile projektia Debianilla ↗",
+  "Installed dashboard": "Asennettu tilataulu",
+  "The original screenshot is available in the project repository.": "Alkuperäinen kuvakaappaus löytyy projektin GitHub-repositoriosta.",
+  "View screenshot on GitHub ↗": "Katso kuvakaappaus GitHubissa ↗",
+  "Dashboard screenshot from the project repository.": "Kuvakaappaus tilataulusta projektin repositoriossa.",
+  "Watch it in action": "Esittelyvideo",
+  "From MQTT message": "MQTT-viestistä",
+  "to printer status.": "tulostimen tilaksi",
+  "See the installation, live status updates and the remote demonstration in our project video.": "Projektivideolla näet asennuksen, tilatietojen päivittymisen ja etäohjauksen.",
+  "Project video coming soon": "Projektivideo tulossa",
+  "Our YouTube demonstration will appear here.": "YouTube-esittely julkaistaan tässä.",
+  "Pursotin project demonstration · Haaga-Helia · 2026": "Pursottimen esittely · Haaga-Helia · 2026",
+  "Under the hood": "Tekniikka",
+  "Simple by design.": "Miten tieto kulkee",
+  "Open by choice.": "tulostimelta selaimeen?",
+  "A lightweight, loosely coupled architecture based on established open-source tools. The dashboard does not need to know how each printer produces its status messages.": "Tilataulu käyttää avoimen lähdekoodin työkaluja. Eri tulostimet voivat tuottaa tilatietonsa eri tavoin, kunhan viestit välitetään yhteisessä muodossa.",
+  "01 / SOURCE": "01 / LÄHDE",
+  "Printer data": "Tulostimen tiedot",
+  "Simulation scripts today; device adapters in the future.": "Nyt tiedot tuottaa simulaattori. Jatkossa lähteenä voi olla laitekohtainen sovitin.",
+  "02 / TRANSPORT": "02 / VIESTINVÄLITYS",
+  "MQTT broker": "MQTT-välittäjä",
+  "Mosquitto receives and distributes printer messages.": "Mosquitto vastaanottaa tulostimien viestit ja jakaa ne tilaajille.",
+  "03 / BACKEND": "03 / PALVELIN",
+  "Paho receives data and Flask serves the status API.": "Paho vastaanottaa MQTT-viestit. Flask tarjoaa tilatiedot rajapinnan kautta.",
+  "04 / DISPLAY": "04 / NÄKYMÄ",
+  "Web dashboard": "Tilataulu selaimessa",
+  "JavaScript refreshes the browser view every second.": "JavaScript päivittää selainnäkymän sekunnin välein.",
+  "Infrastructure as code": "Infrastruktuuri koodina",
+  "Install once.": "Asenna Debianille.",
+  "Maintain with confidence.": "Ylläpidä Ansiblella.",
+  "Instead of manually installing and configuring every dependency, Pursotin uses an Ansible playbook to describe the desired infrastructure state. Configuration stays in version control and can be reapplied consistently.": "Ansible-playbook kuvaa palvelimen tavoitetilan. Asetukset säilyvät versionhallinnassa, ja saman kokoonpanon voi ottaa käyttöön uudelleen.",
+  "A small set of commands for a Debian machine.": "Debian-asennus onnistuu muutamalla komennolla.",
+  "Idempotent configuration design: rerun the playbook without unnecessary changes.": "Playbook on idempotentti. Uusi ajo muuttaa vain sen, mikä poikkeaa tavoitetilasta.",
+  "One source of truth for managed packages, configuration and services.": "Paketeilla, asetuksilla ja palveluilla on yhteinen versionhallittu määrittely.",
+  "Read the full installation guide ↗": "Lue asennusohje ↗",
+  "Debian 13 / terminal": "Debian 13 / pääte",
+  "Copy commands": "Kopioi komennot",
+  "# Install prerequisites": "# Asenna tarvittavat työkalut",
+  "# Clone and configure": "# Kloonaa projekti ja asenna palvelut",
+  "# Services are already running": "# Tarkista käynnissä oleva palvelu",
+  "Open localhost:5000 on the Debian host. The playbook provisions SQLite, accounts, MQTT over TLS, a local HTTPS endpoint and nightly backups. The example lab is available from the board.": "Avaa Debian-koneella localhost:5000. Playbook ottaa käyttöön SQLite-tietokannan, käyttäjätunnukset, TLS-suojatun MQTT-yhteyden, paikallisen HTTPS-osoitteen ja öiset varmuuskopiot. Esimerkkilaboratorion voi avata tilataulusta.",
+  "Beyond the prototype": "Kehityssuunnitelmat",
+  "Different printers.": "Erilaiset tulostimet.",
+  "One common language.": "Yhteinen viestimuoto.",
+  "Pursotin is designed around the data, not a particular printer brand. A printer that exposes status through MQTT, a documented API or compatible host software can potentially be connected using a small adapter.": "Pursotin käsittelee yhteiseen muotoon muunnettuja tilatietoja. Tulostin voidaan mahdollisesti liittää sovittimella, jos tilatiedot saa MQTT:n, dokumentoidun rajapinnan tai yhteensopivan tulostuspalvelimen kautta.",
+  "Printer compatibility": "Tulostimien yhteensopivuus",
+  "16 documented Bambu Lab models": "16 dokumentoitua Bambu Lab -mallia",
+  "The ha-bambulab project lists 16 models across four series that report status via MQTT. A representative market-wide percentage is unavailable. Firmware and message formats still matter.": "ha-bambulab-projekti listaa neljästä mallisarjasta 16 tulostinta, jotka ilmoittavat tilansa MQTT:llä. Koko markkinaa kattavaa osuutta ei tunneta. Laiteohjelmisto ja viestimuoto vaikuttavat yhteensopivuuteen.",
+  "Example only: in a fictional four-printer lab with two native MQTT devices, native coverage is 50% (2/4). For printers without native MQTT, we plan to build adapters that read a printer or print server’s HTTP API and forward status updates to Pursotin.": "Jos kuvitteellisen laboratorion neljästä tulostimesta kaksi tukee MQTT:tä suoraan, osuus on 50 % (2/4). Muille on suunnitteilla sovittimia, jotka lukevat tulostimen tai tulostuspalvelimen HTTP-rajapintaa ja välittävät tilan Pursottimelle.",
+  "View the model list ↗": "Katso malliluettelo ↗",
+  "Why MQTT?": "Miksi MQTT?",
+  "One update reaches every subscriber": "Yksi viesti tavoittaa kaikki tilaajat",
+  "A printer publishes a small status message when its state changes. The broker distributes it to interested services. Retained values let a restarted dashboard recover the last known state; freshness checks distinguish old readings.": "Tulostin julkaisee viestin tilansa muuttuessa. Välittäjä jakaa sen aihetta seuraaville palveluille. Säilytetty viesti palauttaa viimeksi tunnetun tilan käynnistyksen jälkeen. Tuoreustarkistus kertoo, milloin tieto on vanhentunut.",
+  "Read about MQTT ↗": "Lue lisää MQTT:stä ↗",
+  "Scaling": "Laajentaminen",
+  "From a classroom to a print farm": "Luokkahuoneesta tulostusfarmiin",
+  "Adding publishers and unique printer IDs is straightforward in the current topic model. Larger deployments would benefit from grouping, search, authentication and tested broker capacity.": "Jokaiselle uudelle tulostimelle voidaan antaa oma tunniste ja viestiaiheet. Laajempi ympäristö hyötyisi ryhmittelystä, hausta ja tunnistautumisesta. Myös välittäjän kapasiteetti pitäisi testata.",
+  "Easy operation": "Käyttö työpajassa",
+  "Designed for people, not terminals": "Tilanne näkyy selaimessa",
+  "Once set up, a user needs only a browser to read the dashboard. Central configuration reduces routine maintenance. The board starts automatically. Run the Debian desktop simulator locally or control the lab over Tailscale. Choose a printer, set temperatures and start a job with a button. Choose Finnish or English and open details only when needed. Printer reservations are planned.": "Tilataulu käynnistyy automaattisesti ja asetuksia hallitaan keskitetysti. Debianin simulaattoria voi käyttää paikallisesti tai ohjata etänä Tailscalen kautta. Valitse tulostin ja lämpötilat ja käynnistä työ painikkeella. Taulu toimii suomeksi ja englanniksi. Lisätiedot saa esiin tarvittaessa. Tulostimien varaus on suunnitteilla.",
+  "Planned mobile app": "Suunnitteilla mobiilisovellus",
+  "Check printer availability and job progress from a phone, and receive a notification when a print is ready to collect.": "Puhelimesta voisi tarkistaa vapaat tulostimet ja työn etenemisen sekä saada ilmoituksen, kun työn voi noutaa.",
+  "Roadmap idea: print a previous job again": "Kehitysidea: tulosta aiempi työ uudelleen",
+  "Need another copy of a part? A first step would let you replay a job from the simulator’s history. A future hardware integration could archive the STL and printer-specific G-code in SQLite, then send a confirmed repeat job to a compatible printer via HTTP and show its progress via MQTT.": "Simulaattorissa aiemman työn voisi käynnistää uudelleen historiasta. Myöhemmin STL ja tulostinkohtainen G-koodi voitaisiin tallentaa SQLiteen, vahvistettu työ lähettää tulostimelle HTTP:llä ja eteneminen näyttää MQTT:n avulla.",
+  "Current project scope:": "Projektin nykytila:",
+  "The working prototype uses simulated printers. The live board accepts normalized MQTT and HTTP telemetry. Vendor-specific mappings still require hardware testing. Actual compatibility depends on firmware, API access and available device data. No universal compatibility or large-fleet performance has been verified.": "Prototyyppi käyttää simuloituja tulostimia. Tilataulu vastaanottaa yhteiseen muotoon muunnettuja MQTT- ja HTTP-tilatietoja. Valmistajakohtaiset sovittimet on vielä testattava laitteilla. Yhteensopivuus riippuu laiteohjelmistosta, rajapintaoikeuksista ja saatavilla olevista tiedoista. Suurten tulostinmäärien suorituskykyä ei ole varmistettu.",
+  "The people behind Pursotin": "Pursottimen tekijät",
+  "Built to learn.": "Palvelinten hallintaa",
+  "Designed to be useful.": "käytännössä",
+  "A student mini-project combining server management, networking, automation and practical application development.": "Opiskelijoiden miniprojektissa yhdistyvät palvelinten hallinta, tietoverkot, automaatio ja sovelluskehitys.",
+  "Lead developer · Architecture & implementation": "Pääkehittäjä · Arkkitehtuuri ja toteutus",
+  "Led the project's technical direction and primary implementation, including Ansible, Mosquitto, infrastructure automation, the dashboard and project website. Provided hands-on technical guidance, integration and troubleshooting throughout development.": "Vastasi projektin teknisestä suunnasta ja pääasiallisesta toteutuksesta, kuten Ansiblesta, Mosquittosta, infrastruktuurin automatisoinnista, tilataulusta ja projektisivustosta. Ohjasi teknistä työtä, yhdisti osat toimivaksi kokonaisuudeksi ja selvitti ongelmia.",
+  "GitHub profile ↗": "GitHub-profiili ↗",
+  "Project contributor · Backend & simulation": "Kehittäjä · Palvelinsovellus ja simulointi",
+  "Contributed to the Python backend, MQTT message handling, printer simulation scripts and JavaScript development.": "Osallistui Python-palvelinsovelluksen, MQTT-viestien käsittelyn, simulointiskriptien ja JavaScriptin kehittämiseen.",
+  "Jere and Tommi tested the system together, investigated issues and set up the remote demonstration.": "Jere ja Tommi testasivat järjestelmää yhdessä, selvittivät virheitä ja rakensivat etädemon.",
+  "Haaga-Helia University of Applied Sciences": "Haaga-Helia ammattikorkeakoulu",
+  "Server Management (Palvelinten hallinta) · ICI001AS3A-3017 · 2026": "Palvelinten hallinta · ICI001AS3A-3017 · 2026",
+  "Instructor: Tero Karvinen": "Opettaja: Tero Karvinen",
+  "University ↗": "Ammattikorkeakoulu ↗",
+  "Course ↗": "Kurssi ↗",
+  "Instructor ↗": "Opettaja ↗",
+  "Free and open source": "Vapaa ja avoin lähdekoodi",
+  "Make your printers": "Pursotin",
+  "easier to see.": "omaan käyttöön",
+  "Explore the code, try the simulation or build on the idea. Pursotin is available under the GNU General Public License v3.0.": "Tutustu lähdekoodiin, kokeile tulostussimulaatiota tai kehitä projektia eteenpäin. Pursotin on julkaistu GNU GPLv3 -lisenssillä.",
+  "Get Pursotin on GitHub": "Avaa Pursotin GitHubissa",
+  "Read the license ↗": "Lue lisenssi ↗",
+  "Source & documentation": "Lähdekoodi ja ohjeet",
+  "Issues": "Vikailmoitukset",
+  "Back to top ↑": "Takaisin alkuun ↑",
+  "Independent student project. Website design assisted by ChatGPT.": "Itsenäinen opiskelijaprojekti. Sivuston suunnittelussa käytettiin apuna ChatGPT:tä.",
+  "Main navigation": "Päänavigaatio",
+  "Pursotin home": "Pursottimen etusivu",
+  "Mark collected on Havu": "Merkitse Havun työ noudetuksi",
+  "Mark collected on Loimu": "Merkitse Loimun työ noudetuksi",
+  "Simulated print progress": "Esimerkkityön eteneminen",
+  "Screenshot of the actual Pursotin 3D printer status board": "Kuvakaappaus Pursottimen varsinaisesta tilataulusta",
+  "Pursotin — Every printer. One view.": "Pursotin – 3D-tulostimet yhdessä näkymässä",
+  "Restart sample ↻": "Käynnistä esimerkki uudelleen ↻",
+  "Sample print started.": "Esimerkkityö alkoi.",
+  "Sample print complete. Mark it collected on Havu.": "Esimerkkityö valmistui. Merkitse Havun työ noudetuksi.",
+  "100% · Job complete": "100 % · Työ valmis",
+  "Copied!": "Kopioitu!",
+  "Selected — press Ctrl+C": "Valittu – paina Ctrl+C",
+  "Watch the Pursotin demo": "Katso Pursottimen esittely",
+  "Play to load the YouTube video.": "Lataa YouTube-video toistopainikkeella.",
+  "Play video": "Toista video",
+  "Pursotin project demonstration": "Pursottimen esittelyvideo"
+};
+const languageSwitch = document.getElementById('site-language');
+const textBindings = [];
+const attributeBindings = [];
+const changingLabels = new Map();
+const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode;
+  if (node.parentElement.closest('script, style')) continue;
+  const english = node.data.trim();
+  if (Object.hasOwn(finnish, english)) {
+    textBindings.push({ node, en: node.data, fi: node.data.replace(english, finnish[english]) });
+  }
+}
+for (const element of document.querySelectorAll('[aria-label], [alt], [title]')) {
+  for (const name of ['aria-label', 'alt', 'title']) {
+    const en = element.getAttribute(name);
+    if (en && Object.hasOwn(finnish, en)) attributeBindings.push({ element, name, en, fi: finnish[en] });
+  }
+}
+function setLabel(element, en, fi = finnish[en] || en) {
+  changingLabels.set(element, { en, fi });
+  element.textContent = document.documentElement.lang === 'fi' ? fi : en;
+}
+function setLanguage(lang) {
+  document.documentElement.lang = lang;
+  for (const binding of textBindings) {
+    if (binding.node.isConnected) binding.node.data = binding[lang];
+  }
+  for (const binding of attributeBindings) binding.element.setAttribute(binding.name, binding[lang]);
+  for (const [element, labels] of changingLabels) element.textContent = labels[lang];
+  document.title = lang === 'fi' ? 'Pursotin – 3D-tulostimet yhdessä näkymässä' : 'Pursotin — Every printer. One view.';
+  languageSwitch.textContent = lang === 'fi' ? 'English' : 'Suomi';
+  languageSwitch.lang = lang === 'fi' ? 'en' : 'fi';
+  languageSwitch.setAttribute('aria-label', lang === 'fi' ? 'Switch to English' : 'Vaihda suomeksi');
+  const video = document.querySelector('#video-shell iframe');
+  if (video) video.title = lang === 'fi' ? 'Pursottimen esittelyvideo' : 'Pursotin project demonstration';
+}
+languageSwitch.addEventListener('click', () => setLanguage(document.documentElement.lang === 'en' ? 'fi' : 'en'));
+
 const run = document.getElementById('run-demo');
 const havu = document.getElementById('demo-printer');
 const bar = document.getElementById('demo-bar');
@@ -345,7 +565,7 @@ const announce = document.getElementById('demo-announcement');
 
 function setPrinterState(card, state, label) {
   const status = card.querySelector('strong');
-  status.textContent = label;
+  setLabel(status, label);
   status.className = state;
   card.querySelector('.light').className = 'light ' + state;
   card.querySelector('.printer-icon').setAttribute('class', 'printer-icon ' + state);
@@ -356,14 +576,15 @@ for (const button of document.querySelectorAll('.pickup')) {
   button.addEventListener('click', () => {
     const card = button.closest('.printer');
     setPrinterState(card, 'available', 'Available');
-    card.querySelector('.job-file').textContent = 'Ready for a new job';
+    setLabel(card.querySelector('.job-file'), 'Ready for a new job');
     if (card === havu) {
       bar.hidden = true;
       detail.hidden = true;
       run.hidden = false;
-      run.textContent = 'Run sample print ↻';
+      setLabel(run, 'Run sample print ↻');
     }
-    announce.textContent = card.querySelector('.printer-top').textContent.trim() + ' is available.';
+    const name = card.querySelector('.printer-top').textContent.trim();
+    setLabel(announce, name + ' is available.', name + ' on vapaa.');
     if (!run.hidden) run.focus();
     else havu.querySelector('.pickup').focus();
   });
@@ -375,15 +596,16 @@ run.addEventListener('click', () => {
   const duration = 12;
   let elapsed = 0;
   setPrinterState(havu, 'printing', 'Printing');
-  havu.querySelector('.job-file').textContent = 'SensorHousing.stl';
+  setLabel(havu.querySelector('.job-file'), 'SensorHousing.stl');
   bar.hidden = detail.hidden = false;
-  run.textContent = 'Restart sample ↻';
-  announce.textContent = 'Sample print started.';
+  setLabel(run, 'Restart sample ↻');
+  setLabel(announce, 'Sample print started.');
   function draw() {
     const percent = Math.round(elapsed / duration * 100);
     fill.style.width = percent + '%';
     bar.setAttribute('aria-valuenow', percent);
-    detail.textContent = percent + '% · ' + (duration - elapsed) + 's remaining';
+    const seconds = duration - elapsed;
+    setLabel(detail, `${percent}% · ${seconds}s remaining`, `${percent} % · ${seconds} s jäljellä`);
   }
   draw();
   timer = setInterval(() => {
@@ -392,13 +614,13 @@ run.addEventListener('click', () => {
     if (elapsed === duration) {
       clearInterval(timer);
       setPrinterState(havu, 'ready', 'Ready to collect');
-      detail.textContent = '100% · Job complete';
+      setLabel(detail, '100% · Job complete');
       run.hidden = true;
-      announce.textContent = 'Sample print complete. Mark it collected on Havu.';
+      setLabel(announce, 'Sample print complete. Mark it collected on Havu.');
     }
   }, 1000);
 });
-const copy=document.getElementById('copy-code');copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('install-code').innerText);copy.textContent='Copied!';setTimeout(()=>copy.textContent='Copy commands',1800);}catch{const range=document.createRange();range.selectNodeContents(document.getElementById('install-code'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent='Selected — press Ctrl+C';}});
+const copy=document.getElementById('copy-code');copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('install-code').innerText);setLabel(copy, 'Copied!');setTimeout(()=>setLabel(copy, 'Copy commands'),1800);}catch{const range=document.createRange();range.selectNodeContents(document.getElementById('install-code'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);setLabel(copy, 'Selected — press Ctrl+C');}});
 </script>
 </body>
 </html>
