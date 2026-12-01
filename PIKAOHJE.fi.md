@@ -11,13 +11,13 @@ Pursotin näyttää 3D-tulostimien tilanteen selaimessa. Debianin graafisella si
 | Debian 13 (Trixie), APT ja systemd | Asenna Debian tavalliselle tietokoneelle tai virtuaalikoneeseen ja käynnistä se. Playbook on testattu Debian 13:ssa. Pelkkä `apt` muussa Linux-jakelussa ei takaa yhteensopivuutta. |
 | Verkkoyhteys ja toimiva Debian-pakettipeili | Valitse Debianin asennuksessa verkkopakettipeili. Asennus hakee paketit APT:llä ja lähdekoodin GitHubista. |
 | Tavallinen käyttäjä ja sudo-oikeus | Luo asennuksessa oma käyttäjätunnus. Kun jätät root-salasanan tyhjäksi, Debianin asennus antaa ensimmäiselle käyttäjälle sudo-oikeuden. Alla on ohje myös koneelle, jossa root-salasana on jo asetettu. |
-| Graafinen työpöytä ja selain simulaattorin käyttöön | Helpoin tapa uudella koneella on valita Debianin ohjelmistovalinnassa **Debian desktop environment** ja **Xfce**. Myös jo asennettu työpöytä käy. Pelkkä palvelin voi toimia tekstikonsolissa, jos ajat GUI:ta toisella koneella. |
+| Graafinen työpöytä ja selain | Tarvitaan koneella, jolla käytät graafista simulaattoria. Jos ohjaat simulaatiota toiselta koneelta, palvelimelle riittää tekstikonsoli. |
 
 [Debian 13:n asennusopas](https://www.debian.org/releases/trixie/installmanual)
 
 ### Jos Debian on jo asennettu minimiasennuksena
 
-1. Kirjaudu tavallisella käyttäjätunnuksellasi. Tarkista tunnuksesi komennolla `whoami`. Kokeile sitten `sudo -v`. Jos se hyväksyy oman salasanasi, siirry kohtaan 3.
+1. Kirjaudu tavallisella käyttäjätunnuksellasi. Tarkista tunnuksesi komennolla `whoami`. Kokeile sitten `sudo -v`. Jos se hyväksyy oman salasanasi, siirry vaiheeseen 1 (Asenna Git ja Ansible).
 2. Jos `sudo` puuttuu tai käyttäjältä puuttuu oikeus, aja `su -` ja anna **root-salasana**. Aja seuraavat komennot rootina. Korvaa `OMA_TUNNUS` edellisen kohdan käyttäjänimellä.
 
    ```bash
@@ -27,19 +27,10 @@ Pursotin näyttää 3D-tulostimien tilanteen selaimessa. Debianin graafisella si
    ```
 
    Kirjaudu kokonaan ulos ja takaisin omalla tunnuksellasi, jotta ryhmäjäsenyys tulee voimaan. Kokeile uudelleen `sudo -v`. Jos sinulla ei ole root-salasanaa eikä sudo-oikeutta, pyydä koneen ylläpitäjää tekemään tämä vaihe.
-3. Jos kone käynnistyy tekstikonsoliin ja haluat käyttää simulaattoria **tällä koneella**, asenna työpöytä ja selain omalla käyttäjätunnuksellasi:
-
-   ```bash
-   sudo apt update && sudo apt install -y task-xfce-desktop firefox-esr
-   sudo systemctl set-default graphical.target
-   sudo systemctl start lightdm
-   ```
-
-   Kirjaudu graafiseen työpöytään. Jos työpöytä ja selain ovat jo käytössä, voit jatkaa suoraan vaiheeseen 1.
 
 ## 1. Asenna Git ja Ansible
 
-Avaa terminaali Debian 13:n työpöydällä omalla käyttäjätunnuksellasi. Tarvitset sudo-oikeudet. Jos Git, Ansible ja CA-varmenteet ovat jo asennettuina, siirry suoraan vaiheeseen 2.
+Avaa Debian 13:ssa terminaali tai kirjaudu tekstikonsoliin omalla käyttäjätunnuksellasi. Tarvitset sudo-oikeudet. Jos Git, Ansible ja CA-varmenteet ovat jo asennettuina, siirry suoraan vaiheeseen 2.
 
 ```bash
 sudo apt update && sudo apt install -y ca-certificates git ansible
