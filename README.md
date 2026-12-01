@@ -30,7 +30,7 @@ SQLite stores printer names, models and job transitions. The seven-day report ra
 
 Start with a booted Debian 13 computer or VM using APT and systemd, a working Debian package mirror, internet access to GitHub and a regular user with sudo access. For the local desktop simulator, log into a graphical desktop with a web browser. A headless server can instead be controlled from a second Debian desktop. Tailscale and SSH are prerequisites only for remote control.
 
-For a fresh or minimal Debian installation, follow the [step-by-step Finnish setup guide](PIKAOHJE.fi.md), including how to set up sudo and install Xfce and Firefox from a text console.
+For a fresh or minimal Debian installation, follow the [step-by-step Finnish setup guide](PIKAOHJE.fi.md).
 
 ### Install on the Debian host
 
@@ -80,15 +80,6 @@ Ansible starts Pursotin as a systemd service. Run `systemctl is-active pursotin`
 | Local HTTPS | https://localhost:8443. Trust the installation's Caddy root certificate from `/var/lib/pursotin-caddy/caddy/pki/authorities/local/root.crt` on the viewing device. |
 
 Web and MQTT listeners bind to loopback. The self-signed broker certificate identifies localhost and 127.0.0.1, and the scripts verify it. For remote simulation, SSH to the host and run the same scripts there. To run a local publisher from another machine, forward port 1886 through SSH, securely provision the publisher account and trusted broker certificate on that client, and connect to localhost. Avoid distributing the board or operator password to publishers.
-
-### Optional Docker Compose installation
-
-On a Docker host with the Compose plugin, clone the repository and run `docker compose up -d --build`. Open http://localhost:5000. The one-shot initializer provisions accounts, certificates and volumes. SQLite and retained MQTT messages persist across container restarts. The container install serves HTTP on loopback; the systemd backup timer and Caddy proxy belong to the Ansible installation.
-
-```bash
-docker compose exec -e PURSOTIN_CLIENT_CONFIG=/client board bash simuloi.sh 1 20 Anturikotelo.stl
-docker compose exec board sed -n 's/^OPERATOR_PASSWORD=//p' /client/credentials
-```
 
 ### Local classroom demo without a pickup login
 
