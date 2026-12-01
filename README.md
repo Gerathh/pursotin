@@ -2,14 +2,14 @@
 
 Pursotin is a web-based status board for 3D printers. It shows which printers are available, currently printing, ready for collection or experiencing an error.
 
-- **[Project website](https://gerathh.github.io/pursotin/)** — See what Pursotin does and try the short print-and-collect simulation.
+- **[Project website](https://gerathh.github.io/pursotin/)** — English by default, with a Finnish language switch at the top. The small print-and-collect example runs entirely in your browser and uses its own layout. Its buttons affect only that page.
 - **[Open the demo board](https://gerathh.github.io/pursotin/tilataulu/?preview)** — Explore the actual dashboard layout, printer details and seven-day history with read-only example data. No installation required.
 - **[Suomenkielinen pikaohje](PIKAOHJE.fi.md)** — Asenna Pursotin Debianille ja käynnistä ensimmäinen simuloitu tulostus omalla tilataulullasi.
 
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
 
 **Lead developer:** Jere Pellinen · [GitHub](https://github.com/Gerathh) · [LinkedIn](https://www.linkedin.com/in/jere-pellinen-3946102ba/)  
-**Co-developer:** Tommi Karell  
+**Co-developer:** Tommi Karell · [GitHub](https://github.com/TommiKarell)  
 **License:** [GNU General Public License v3.0](LICENSE)
 
 ![Pursotin status board](images/pursotin.png)
@@ -161,6 +161,8 @@ The [public website](https://gerathh.github.io/pursotin/) contains a standalone 
 To send live completion, release and fault events to an existing automation, set `PURSOTIN_WEBHOOK=https://...` in a root-only `/etc/pursotin/notifications` file and restart `pursotin`. The receiver gets a JSON object such as `{"printer":"2","event":"valmis","timestamp":1795968000}`. The receiver can route it to Teams, Telegram or email. The relay is best-effort and logs delivery failures; browser notifications also work independently.
 
 ## Future updates
+
+- Mobile app for checking printer availability and job progress, with notifications when a print is ready for collection.
 
 - Printer reservations, a waiting list and next-user notifications
 - HTTP support for printers without native MQTT: poll a documented printer or print-server API and forward status updates to Pursotin’s existing telemetry endpoint.
