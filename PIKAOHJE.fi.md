@@ -77,6 +77,8 @@ Jos selainikkuna jäi avaamatta, [avaa oman Debian-koneen live-taulu](http://loc
 
 ### Ohjaus toiselta Debian-koneelta
 
+Tailscalen [Personal-paketti](https://tailscale.com/pricing) on maksuton henkilökohtaisessa, ei-kaupallisessa käytössä. Etäyhteyden käyttöönotto edellyttää kirjautumista [Tailscalen sivustolla](https://login.tailscale.com/).
+
 **Lisäedellytykset vain etäkäyttöön:** molemmilla koneilla pitää olla Tailscale, oikeus samaan Tailscale-verkkoon sekä sallittu SSH-yhteys ohjainkoneelta palvelimelle. Paikallinen demo toimii ilman näitä vaiheita.
 
 - **Molemmilla koneilla:** asenna Tailscale [Debian Trixien virallisen pakettiohjeen](https://pkgs.tailscale.com/stable/#debian-trixie) mukaan. Aja `sudo tailscale up` ja suorita selaimen kirjautuminen. Tarkista komennolla `tailscale status`, että palvelin näkyy ohjainkoneella.
