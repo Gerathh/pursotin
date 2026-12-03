@@ -4,6 +4,7 @@ Pursotin is a web-based status board for 3D printers. It shows which printers ar
 
 - **[Project website](https://gerathh.github.io/pursotin/)** — English by default, with a Finnish language switch at the top. The small print-and-collect example runs entirely in your browser and uses its own layout. Its buttons affect only that page.
 - **[Open the demo board](https://gerathh.github.io/pursotin/tilataulu/?preview)** — Explore the actual dashboard layout, printer details and seven-day history with read-only example data. No installation required.
+- **[Architecture and demo data flow (PDF, in Finnish)](pursotin_toiminta.pdf)** — Follow a simulated print from the remote Debian controller through MQTT to the dashboard and SQLite history.
 - **[Suomenkielinen pikaohje](PIKAOHJE.fi.md)** — Asenna Pursotin Debianille ja käynnistä ensimmäinen simuloitu tulostus omalla tilataulullasi.
 
 The project was created as a mini-project for the Server Management (Palvelinten hallinta) course at Haaga-Helia University of Applied Sciences.
